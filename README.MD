@@ -406,9 +406,9 @@ python manage.py test barber_grid
 
 ### Documentação Técnica Complementar
 
-* [Arquitetura e Fluxos do Sistema](https://www.google.com/search?q=docs/01-arquitetura.md)
-* [Modelagem de Dados e Regras de Disponibilidade](https://www.google.com/search?q=docs/02-banco-de-dados.md)
-* [Guia de Manutenção, Testes e Evolução](https://www.google.com/search?q=docs/03-manutencao.md)
+- [Arquitetura e Fluxos do Sistema](barber_grid/docs/4%20-%20arquitetura.md)
+- [Modelagem de Dados e Regras de Disponibilidade](barber_grid/docs/5%20-%20banco-de-dados.md)
+- [Guia de Manutenção, Testes e Evolução](barber_grid/docs/6%20-%20manutencao.md)
 
 ---
 
