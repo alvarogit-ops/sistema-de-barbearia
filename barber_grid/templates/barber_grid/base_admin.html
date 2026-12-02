@@ -22,7 +22,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&family=Montserrat:ital,wght@0,100..900;1,100..900&family=Tangerine:wght@400;700&display=swap" rel="stylesheet">
 </head>
 
-<body>
+<body class="d-flex flex-column min-vh-100">
 
 <nav data-bs-theme="dark" class="navbar navbar-expand-lg">
     <div class="container">
@@ -182,7 +182,7 @@
     </div>
 </nav>
 
-<main>
+<main class="flex-grow-1">
     {% if messages %}
         <div class="container mt-3">
             {% for message in messages %}
@@ -206,6 +206,19 @@
     {% block content %}
     {% endblock %}
 </main>
+
+<footer class="border-top py-3 mt-5" data-bs-theme="dark">
+    <div class="container d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 small text-secondary">
+        <span>{{ negocio.nome|default:"Barber Grid" }} — Administração</span>
+        <a href="https://alvarogit-ops.github.io/manual-sistema-de-barbearia/"
+           target="_blank"
+           rel="noopener noreferrer"
+           class="link-light text-decoration-none d-inline-flex align-items-center gap-1">
+            <i class="bi bi-book"></i>
+            Instruções para usar o site
+        </a>
+    </div>
+</footer>
 
 <div
     class="modal fade"
@@ -237,7 +250,7 @@
             <div class="modal-footer">
                 <button
                     type="button"
-                    class="btn btn-secondary"
+                    class="btn-secondary btn"
                     data-bs-dismiss="modal">
                     Cancelar
                 </button>

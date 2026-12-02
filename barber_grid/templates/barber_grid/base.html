@@ -26,7 +26,7 @@
 
 </head>
 
-<body>
+<body class="d-flex flex-column min-vh-100">
 
 <nav data-bs-theme="dark"
      class="navbar navbar-expand-lg">
@@ -157,12 +157,25 @@
 
 </nav>
 
-<main>
+<main class="flex-grow-1">
 
 {% block content %}
 {% endblock %}
 
 </main>
+
+<footer class="border-top py-3 mt-5" data-bs-theme="dark">
+    <div class="container d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 small text-secondary">
+        <span>{{ negocio.nome|default:"Barber Grid" }}</span>
+        <a href="https://alvarogit-ops.github.io/manual-sistema-de-barbearia/"
+           target="_blank"
+           rel="noopener noreferrer"
+           class="link-light text-decoration-none d-inline-flex align-items-center gap-1">
+            <i class="bi bi-book"></i>
+            Instruções para usar o site
+        </a>
+    </div>
+</footer>
 
 <div class="modal fade" id="modalLogout" tabindex="-1"
      aria-labelledby="modalLogoutLabel" aria-hidden="true">
