@@ -139,28 +139,27 @@ O projeto segue o padrão **MVT (Model-View-Template)** do Django, com validaç�
 
 ```text
 sistema-de-barbearia/
-│
-├── config/                  # Configurações globais (settings.py, urls.py, wsgi/asgi)
-├── barber_grid/             # App principal
-│   ├── migrations/          # Migrações do banco de dados
-│   ├── static/
-│   │   ├── css/estilo.css   # Estilos customizados
-│   │   └── js/script.js     # Scripts de interface
-│   ├── templates/
-│   │   └── barber_grid/     # Templates (base.html, base_admin.html e páginas)
-│   ├── admin.py             # Registro de models no Django Admin
-│   ├── apps.py
-│   ├── models.py            # Servico, Cliente, HorariodeFuncionamento,
-│   │                        # BloqueioHorario, Agendamento
-│   ├── tests.py             # Testes automatizados (em reescrita)
-│   ├── urls.py              # Rotas do app
-│   └── views.py             # Regras de negócio e views
-├── media/                   # Uploads (imagens de serviços e fotos de perfil)
-├── anotacoes.md             # Anotações de estudo
-├── manage.py                # Utilitário de linha de comando do Django
-├── requirements.txt         # Dependências do projeto
-└── README.md
-```
+├── barber_grid/                # Configurações globais do projeto Django
+│   ├── settings.py             # Definições de banco, apps, templates e segurança
+│   ├── urls.py                 # Roteamento principal (raiz)
+│   └── wsgi.py / asgi.py       # Pontos de entrada para servidores de aplicação
+├── agendamentos/               # App principal (ou nome equivalente do app de negócio)
+│   ├── migrations/             # Histórico de alterações no esquema do banco
+│   ├── static/                 # Arquivos estáticos (CSS, JS, imagens)
+│   ├── templates/              # Templates HTML (cliente e painel_admin)
+│   ├── admin.py                # Registro de modelos no Django Admin nativo
+│   ├── forms.py                # Formulários e validações de entrada
+│   ├── models.py               # Entidades do banco de dados e constraints
+│   ├── urls.py                 # Rotas da aplicação
+│   └── views.py                # Regras de negócio, controle de acesso e renderização
+├── docs/                       # Documentação técnica detalhada
+│   ├── 01-arquitetura.md       # Fluxos, controle de acesso e regras de negócio
+│   ├── 02-banco-de-dados.md    # Modelagem, constraints e integridade de horários
+│   └── 03-manutencao.md        # Deploy, testes, logs e guia de evolução
+├── manage.py                   # Utilitário CLI do Django
+├── requirements.txt            # Dependências Python fixadas
+├── Dockerfile                  # Receita de build da imagem da aplicação
+└── docker-compose.yml          # Orquestração App + MySQL
 
 ---
 
