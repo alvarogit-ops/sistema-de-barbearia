@@ -142,28 +142,124 @@ O projeto segue o padrão **MVT (Model-View-Template)** do Django, com validaç�
 ## 📁 Estrutura do projeto
 
 ```text
-sistema-de-barbearia/
-├── barber_grid/                # Configurações globais do projeto Django
-│   ├── settings.py             # Definições de banco, apps, templates e segurança
-│   ├── urls.py                 # Roteamento principal (raiz)
-│   └── wsgi.py / asgi.py       # Pontos de entrada para servidores de aplicação
-├── agendamentos/               # App principal (ou nome equivalente do app de negócio)
-│   ├── migrations/             # Histórico de alterações no esquema do banco
-│   ├── static/                 # Arquivos estáticos (CSS, JS, imagens)
-│   ├── templates/              # Templates HTML (cliente e painel_admin)
-│   ├── admin.py                # Registro de modelos no Django Admin nativo
-│   ├── forms.py                # Formulários e validações de entrada
-│   ├── models.py               # Entidades do banco de dados e constraints
-│   ├── urls.py                 # Rotas da aplicação
-│   └── views.py                # Regras de negócio, controle de acesso e renderização
-├── docs/                       # Documentação técnica detalhada
-│   ├── 01-arquitetura.md       # Fluxos, controle de acesso e regras de negócio
-│   ├── 02-banco-de-dados.md    # Modelagem, constraints e integridade de horários
-│   └── 03-manutencao.md        # Deploy, testes, logs e guia de evolução
-├── manage.py                   # Utilitário CLI do Django
-├── requirements.txt            # Dependências Python fixadas
-├── Dockerfile                  # Receita de build da imagem da aplicação
-└── docker-compose.yml          # Orquestração App + MySQL
+└── alvarogit-ops-sistema-de-barbearia/
+    ├── README.MD
+    ├── docker-compose.yml
+    ├── dockerfile
+    ├── entrypoint.sh
+    ├── manage.py
+    ├── requirements-prod.txt
+    ├── requirements.txt
+    ├── .env.exemplo
+    ├── barber_grid/
+    │   ├── __init__.py
+    │   ├── admin.py
+    │   ├── apps.py
+    │   ├── context_processors.py
+    │   ├── models.py
+    │   ├── tests.py
+    │   ├── urls.py
+    │   ├── views.py
+    │   ├── docs/
+    │   │   └── 3 - manual do usuario/
+    │   │       └── index.html
+    │   ├── migrations/
+    │   │   ├── 0001_initial.py
+    │   │   └── __init__.py
+    │   ├── static/
+    │   │   ├── css/
+    │   │   │   └── estilo.css
+    │   │   └── js/
+    │   │       └── script.js
+    │   └── templates/
+    │       └── barber_grid/
+    │           ├── admin_confirmar.html
+    │           ├── agendamento.html
+    │           ├── alterar_senha.html
+    │           ├── alterar_senha_admin.html
+    │           ├── assunto_redefinir_senha.txt
+    │           ├── base.html
+    │           ├── base_admin.html
+    │           ├── confirmar-agendamento.html
+    │           ├── dados_negocio.html
+    │           ├── detalhe-agendamento.html
+    │           ├── editar_perfil.html
+    │           ├── editar_perfil_admin.html
+    │           ├── editar_servico.html
+    │           ├── email_redefinir_senha.html
+    │           ├── enviado.html
+    │           ├── esqueci_senha.html
+    │           ├── esqueci_senha.html.save
+    │           ├── historico_agendamentos.html
+    │           ├── inicio.html
+    │           ├── inicio.html.save
+    │           ├── login.html
+    │           ├── novo_servico.html
+    │           ├── pagina_servicos.html
+    │           ├── painel_admin.html
+    │           ├── redefinir_senha.html
+    │           ├── redefinir_senha_concluido.html
+    │           ├── registro.html
+    │           ├── registro.html.save
+    │           ├── servicos.html
+    │           ├── sucesso.html
+    │           └── usuario_historico.html
+    ├── config/
+    │   ├── __init__.py
+    │   ├── asgi.py
+    │   ├── settings.py
+    │   ├── urls.py
+    │   └── wsgi.py
+    ├── media/
+    │   └── servicos/
+    │       ├── images.jfif
+    │       └── mens-skin-fade-haircut-260nw-2651397297.webp
+    ├── nginx/
+    │   ├── nginx.conf
+    │   └── .dockerignore
+    └── staticfiles/
+        ├── admin/
+        │   ├── css/
+        │   │   ├── autocomplete.css
+        │   │   ├── base.css
+        │   │   ├── changelists.css
+        │   │   ├── dark_mode.css
+        │   │   ├── dashboard.css
+        │   │   ├── forms.css
+        │   │   ├── login.css
+        │   │   ├── nav_sidebar.css
+        │   │   ├── responsive.css
+        │   │   ├── responsive_rtl.css
+        │   │   ├── rtl.css
+        │   │   ├── unusable_password_field.css
+        │   │   └── widgets.css
+        │   ├── img/
+        │   │   └── README.md
+        │   └── js/
+        │       ├── actions.js
+        │       ├── autocomplete.js
+        │       ├── calendar.js
+        │       ├── cancel.js
+        │       ├── change_form.js
+        │       ├── core.js
+        │       ├── filters.js
+        │       ├── inlines.js
+        │       ├── jquery.init.js
+        │       ├── nav_sidebar.js
+        │       ├── popup_response.js
+        │       ├── prepopulate.js
+        │       ├── prepopulate_init.js
+        │       ├── SelectBox.js
+        │       ├── SelectFilter2.js
+        │       ├── theme.js
+        │       ├── urlify.js
+        │       └── admin/
+        │           ├── DateTimeShortcuts.js
+        │           └── RelatedObjectLookups.js
+        ├── css/
+        │   └── estilo.css
+        └── js/
+            └── script.js
 
 ```
 
