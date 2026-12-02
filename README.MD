@@ -1,4 +1,4 @@
-```markdown
+
 <div align="center">
 
 # 💈 Barber Grid
@@ -369,6 +369,4 @@ Este projeto é desenvolvido para fins exclusivamente acadêmicos e educacionais
 
 Desenvolvido por **[Álvaro Yuri](https://github.com/alvarogit-ops)** 💈
 
-```
 
-```
