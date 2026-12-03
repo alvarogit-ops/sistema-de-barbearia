@@ -66,19 +66,32 @@ STATUS_CHOICES = [
 ]
 
 class HorariodeFuncionamento(models.Model):
-    dia_inicio = models.PositiveSmallIntegerField(choices = DIA_DA_SEMANA_CHOICES)
-    dia_fim = models.PositiveSmallIntegerField(choices = DIA_DA_SEMANA_CHOICES)
+    dia_inicio = models.PositiveSmallIntegerField(choices=DIA_DA_SEMANA_CHOICES)
+    dia_fim = models.PositiveSmallIntegerField(choices=DIA_DA_SEMANA_CHOICES)
     horario_inicio = models.TimeField()
     horario_fim = models.TimeField()
-    
+    almoco_inicio = models.TimeField(null=True, blank=True)
+    almoco_fim = models.TimeField(null=True, blank=True)
+
+    def __str__(self):
+        return (
+            f"{self.get_dia_inicio_display()} a {self.get_dia_fim_display()} "
+            f"({self.horario_inicio.strftime('%H:%M')} - {self.horario_fim.strftime('%H:%M')})"
+        )
 
 
 class BloqueioHorario(models.Model):
     data_inicio = models.DateField()
     data_fim = models.DateField()
-    horario_inicio = models.TimeField()
-    horario_fim = models.TimeField()
-    motivo = models.CharField(max_length=50)
+    horario_inicio = models.TimeField(null=True, blank=True)
+    horario_fim = models.TimeField(null=True, blank=True)
+    motivo = models.CharField(max_length=50, blank=True)
+
+    class Meta:
+        ordering = ["data_inicio", "horario_inicio"]
+
+    def __str__(self):
+        return f"{self.data_inicio} a {self.data_fim} - {self.motivo or 'Bloqueio'}"
 
 class Agendamento(models.Model):
     cliente = models.ForeignKey(

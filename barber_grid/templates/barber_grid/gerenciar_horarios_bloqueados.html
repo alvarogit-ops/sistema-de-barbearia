@@ -1,0 +1,152 @@
+{% extends "barber_grid/base_admin.html" %}
+{% block content %}
+<div class="container py-4">
+    <h2 class="mb-4">Horários e Bloqueios</h2>
+
+    <div class="card mb-4">
+        <div class="card-header fw-bold">Grade de Funcionamento e Intervalo de Almoço</div>
+        <div class="card-body">
+            <form method="post" class="row g-3">
+                {% csrf_token %}
+                <input type="hidden" name="acao" value="salvar_funcionamento">
+
+                <div class="col-md-3">
+                    <label class="form-label">Dia Inicial</label>
+                    <select name="dia_inicio" class="form-select">
+                        {% for valor, rotulo in dias_semana %}
+                            <option value="{{ valor }}" {% if funcionamento.dia_inicio == valor %}selected{% endif %}>
+                                {{ rotulo }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">Dia Final</label>
+                    <select name="dia_fim" class="form-select">
+                        {% for valor, rotulo in dias_semana %}
+                            <option value="{{ valor }}" {% if funcionamento.dia_fim == valor %}selected{% endif %}>
+                                {{ rotulo }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">Início do Expediente</label>
+                    <input type="time" name="horario_inicio" class="form-control"
+                           value="{{ funcionamento.horario_inicio|time:'H:i' }}" required>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">Fim do Expediente</label>
+                    <input type="time" name="horario_fim" class="form-control"
+                           value="{{ funcionamento.horario_fim|time:'H:i' }}" required>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">Início do Almoço</label>
+                    <input type="time" name="almoco_inicio" class="form-control"
+                           value="{{ funcionamento.almoco_inicio|time:'H:i' }}">
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">Fim do Almoço</label>
+                    <input type="time" name="almoco_fim" class="form-control"
+                           value="{{ funcionamento.almoco_fim|time:'H:i' }}">
+                </div>
+
+                <div class="col-12">
+                    <button type="submit" class="btn btn-primary">Salvar Grade</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header fw-bold">Novo Bloqueio Pontual (Folga / Imprevisto)</div>
+        <div class="card-body">
+            <form method="post" class="row g-3">
+                {% csrf_token %}
+                <input type="hidden" name="acao" value="adicionar_bloqueio">
+
+                <div class="col-md-2">
+                    <label class="form-label">Data Início</label>
+                    <input type="date" name="data_inicio" class="form-control" required>
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label">Data Fim</label>
+                    <input type="date" name="data_fim" class="form-control">
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label">Hora Início</label>
+                    <input type="time" name="horario_inicio" class="form-control">
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label">Hora Fim</label>
+                    <input type="time" name="horario_fim" class="form-control">
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Motivo</label>
+                    <input type="text" name="motivo" maxlength="50" class="form-control"
+                           placeholder="Ex.: Compromisso, folga...">
+                </div>
+
+                <div class="col-12">
+                    <button type="submit" class="btn btn-warning">Adicionar Bloqueio</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header fw-bold">Bloqueios Cadastrados</div>
+        <div class="card-body">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Período (Data)</th>
+                        <th>Horário</th>
+                        <th>Motivo</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for b in bloqueios %}
+                    <tr>
+                        <td>
+                            {% if b.data_inicio == b.data_fim %}
+                                {{ b.data_inicio|date:"d/m/Y" }}
+                            {% else %}
+                                {{ b.data_inicio|date:"d/m/Y" }} até {{ b.data_fim|date:"d/m/Y" }}
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if b.horario_inicio and b.horario_fim %}
+                                {{ b.horario_inicio|time:"H:i" }} às {{ b.horario_fim|time:"H:i" }}
+                            {% else %}
+                                Dia inteiro
+                            {% endif %}
+                        </td>
+                        <td>{{ b.motivo|default:"—" }}</td>
+                        <td>
+                            <a href="{% url 'excluir_bloqueio' b.id %}" class="btn btn-sm btn-outline-danger">
+                                Remover
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="text-muted">Nenhum bloqueio cadastrado.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

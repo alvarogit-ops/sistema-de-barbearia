@@ -22,7 +22,102 @@ from django.contrib.auth.tokens import default_token_generator
 from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth import update_session_auth_hash
+import datetime
+from datetime import timedelta
+from django.contrib import messages
 from django.contrib.admin.views.decorators import staff_member_required
+from django.contrib.auth.decorators import login_required
+from django.http import JsonResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
+from .models import (
+    Agendamento,
+    BloqueioHorario,
+    Cliente,
+    DIAS_FERIADO,
+    HorariodeFuncionamento,
+    Servico,
+)
+
+def _intervalos_colidem(inicio_a, fim_a, inicio_b, fim_b):
+    return inicio_a < fim_b and fim_a > inicio_b
+
+
+def verificar_horario_disponivel(data_obj, horario_obj, duracao_minutos=30):
+    """
+    Valida se (data_obj, horario_obj) está liberado considerando:
+    - Data passada / feriado / horário já passado
+    - Faixa de dias e horários de HorariodeFuncionamento
+    - Intervalo dinâmico de almoço (almoco_inicio .. almoco_fim)
+    - Registros de BloqueioHorario (data_inicio .. data_fim e faixa de horário)
+    - Conflito com Agendamento não cancelado
+    Retorna (True, None) ou (False, mensagem_erro).
+    """
+    hoje = timezone.localdate()
+    if data_obj < hoje:
+        return False, "Não é possível agendar para uma data passada."
+
+    eh_feriado = (data_obj.month, data_obj.day) in DIAS_FERIADO
+    if eh_feriado:
+        return False, "Não é possível agendar em um feriado nacional."
+
+    data_horario_aware = timezone.make_aware(
+        datetime.datetime.combine(data_obj, horario_obj),
+        timezone.get_current_timezone(),
+    )
+    if data_horario_aware <= timezone.localtime():
+        return False, "Não é possível agendar para um horário que já passou."
+
+    funcionamento = HorariodeFuncionamento.objects.order_by("id").first()
+    if not funcionamento:
+        return False, "Grade de funcionamento não configurada."
+
+    dia_escolhido = data_obj.weekday()
+    if not (funcionamento.dia_inicio <= dia_escolhido <= funcionamento.dia_fim):
+        return False, "A barbearia não funciona neste dia da semana."
+
+    fim_slot = (
+        datetime.datetime.combine(data_obj, horario_obj)
+        + timedelta(minutes=duracao_minutos)
+    ).time()
+
+    if horario_obj < funcionamento.horario_inicio or fim_slot > funcionamento.horario_fim:
+        return False, "Horário fora do expediente de funcionamento."
+
+    # Intervalo de almoço dinâmico
+    if funcionamento.almoco_inicio and funcionamento.almoco_fim:
+        if _intervalos_colidem(
+            horario_obj, fim_slot, funcionamento.almoco_inicio, funcionamento.almoco_fim
+        ):
+            return False, "Horário indisponível devido ao intervalo de almoço."
+
+    # Bloqueios pontuais / períodos em BloqueioHorario
+    bloqueios = BloqueioHorario.objects.filter(
+        data_inicio__lte=data_obj,
+        data_fim__gte=data_obj,
+    )
+    for bloqueio in bloqueios:
+        # Se horário inicial e final não forem informados, bloqueia o dia inteiro
+        if not bloqueio.horario_inicio or not bloqueio.horario_fim:
+            motivo_txt = f" ({bloqueio.motivo})" if bloqueio.motivo else ""
+            return False, f"Horário bloqueado{motivo_txt}."
+
+        if _intervalos_colidem(
+            horario_obj, fim_slot, bloqueio.horario_inicio, bloqueio.horario_fim
+        ):
+            motivo_txt = f" ({bloqueio.motivo})" if bloqueio.motivo else ""
+            return False, f"Horário bloqueado{motivo_txt}."
+
+    # Conflito com agendamento existente não cancelado
+    horario_ocupado = (
+        Agendamento.objects.filter(data=data_obj, horario=horario_obj)
+        .exclude(status="cancelado")
+        .exists()
+    )
+    if horario_ocupado:
+        return False, "Este horário já está agendado."
+
+    return True, None
 
 @login_required
 def inicio(request):
@@ -252,87 +347,51 @@ def agendamento(request, servico_id):
 
 
 def horarios_disponiveis(request):
-    horarios_disponiveis = []
+    horarios_livres = []
     data = request.GET.get("data")
+    servico_id = request.GET.get("servico_id")
+    duracao = 30
 
-    inicio_almoco = datetime.time(12, 0)
-    fim_almoco = datetime.time(13, 0)
+    if servico_id:
+        servico_obj = Servico.objects.filter(id=servico_id).first()
+        if servico_obj and servico_obj.duracao_minutos:
+            duracao = servico_obj.duracao_minutos
 
-    funcionamento = HorariodeFuncionamento.objects.get(id=1)
-
-    agora = timezone.localtime()
-    hoje = agora.date()
-    horario_local = agora.time().replace(tzinfo=None)
+    funcionamento = HorariodeFuncionamento.objects.order_by("id").first()
 
     if data:
         try:
-            data_convertida = datetime.datetime.strptime(
-                data, "%Y-%m-%d"
-            ).date()
+            data_convertida = datetime.datetime.strptime(data, "%Y-%m-%d").date()
         except ValueError:
-            return JsonResponse({
-                "data": data,
-                "horarios_disponiveis": [],
-                "erro": "Data inválida."
-            }, status=400)
+            return JsonResponse(
+                {
+                    "data": data,
+                    "horarios_disponiveis": [],
+                    "erro": "Data inválida.",
+                },
+                status=400,
+            )
 
-        dia_escolhido = data_convertida.weekday()
-
-        eh_feriado = (
-            data_convertida.month,
-            data_convertida.day
-        ) in DIAS_FERIADO
-
-        if (
-            data_convertida >= hoje
-            and not eh_feriado
-            and funcionamento.dia_inicio <= dia_escolhido <= funcionamento.dia_fim
-        ):
+        if funcionamento:
             horario_atual = funcionamento.horario_inicio
-
             while horario_atual < funcionamento.horario_fim:
-
-                if inicio_almoco <= horario_atual < fim_almoco:
-                    horario_atual = (
-                        datetime.datetime.combine(
-                            data_convertida, horario_atual
-                        ) + timedelta(minutes=30)
-                    ).time()
-                    continue
-
-                if (
-                    data_convertida == hoje
-                    and horario_atual <= horario_local
-                ):
-                    horario_atual = (
-                        datetime.datetime.combine(
-                            data_convertida, horario_atual
-                        ) + timedelta(minutes=30)
-                    ).time()
-                    continue
-
-                horario_ocupado = Agendamento.objects.filter(
-                    data=data_convertida,
-                    horario=horario_atual,
-                ).exclude(
-                    status="cancelado"
-                ).exists()
-
-                if not horario_ocupado:
-                    horarios_disponiveis.append(
-                        horario_atual.strftime("%H:%M")
-                    )
+                disponivel, _ = verificar_horario_disponivel(
+                    data_convertida, horario_atual, duracao_minutos=duracao
+                )
+                if disponivel:
+                    horarios_livres.append(horario_atual.strftime("%H:%M"))
 
                 horario_atual = (
-                    datetime.datetime.combine(
-                        data_convertida, horario_atual
-                    ) + timedelta(minutes=30)
+                    datetime.datetime.combine(data_convertida, horario_atual)
+                    + timedelta(minutes=30)
                 ).time()
 
-    return JsonResponse({
-        "data": data,
-        "horarios_disponiveis": horarios_disponiveis
-    })
+    return JsonResponse(
+        {
+            "data": data,
+            "horarios_disponiveis": horarios_livres,
+        }
+    )
 
 @login_required
 def confirmar_agendamento(request, servico_id):
@@ -347,6 +406,7 @@ def confirmar_agendamento(request, servico_id):
     servico = get_object_or_404(Servico, id=servico_id)
     data = request.GET.get("data")
     horario = request.GET.get("horario")
+
     # Garante que o cliente possui um perfil criado (evita o erro se o user foi criado sem o profile)
     cliente, criado = Cliente.objects.get_or_create(
         usuario=request.user,
@@ -366,56 +426,14 @@ def confirmar_agendamento(request, servico_id):
         except (ValueError, TypeError):
             messages.error(request, "Data ou horário inválido.")
             return redirect("agendamento", servico_id=servico_id)
-        
-        # Bloquear datas passadas.
-        hoje = timezone.localdate()
-        if data_convertida < hoje:
-            messages.error(
-                request,
-                "Não é possível agendar para uma data passada."
-            )
-            return redirect("agendamento", servico_id=servico_id)
-        
-        # Bloquear feriados nacionais fixos.
-        eh_feriado = (
-            data_convertida.month,
-            data_convertida.day
-        ) in DIAS_FERIADO
-        if eh_feriado:
-            messages.error(
-                request,
-                "Não é possível agendar em um feriado nacional."
-            )
-            return redirect("agendamento", servico_id=servico_id)
-        
-        # Bloquear horários que já passaram.
-        data_horario = datetime.datetime.combine(
+
+        disponivel, mensagem_erro = verificar_horario_disponivel(
             data_convertida,
-            horario_convertido
+            horario_convertido,
+            duracao_minutos=servico.duracao_minutos or 30,
         )
-        data_horario = timezone.make_aware(
-            data_horario,
-            timezone.get_current_timezone()
-        )
-        if data_horario <= timezone.localtime():
-            messages.error(
-                request,
-                "Não é possível agendar para um horário que já passou."
-            )
-            return redirect("agendamento", servico_id=servico_id)
-        
-        # Impedir agendamentos duplicados.
-        horario_ocupado = Agendamento.objects.filter(
-            data=data_convertida,
-            horario=horario_convertido,
-        ).exclude(
-            status="cancelado"
-        ).exists()
-        if horario_ocupado:
-            messages.error(
-                request,
-                "Este horário já está agendado."
-            )
+        if not disponivel:
+            messages.error(request, mensagem_erro)
             return redirect("agendamento", servico_id=servico_id)
 
         agendamento = Agendamento.objects.create(
@@ -428,7 +446,7 @@ def confirmar_agendamento(request, servico_id):
             "enviado",
             agendamento_id=agendamento.id
         )
-        
+
     return render(
         request,
         "barber_grid/confirmar-agendamento.html",
@@ -439,6 +457,137 @@ def confirmar_agendamento(request, servico_id):
             "servico_id": servico_id,
         }
     )
+
+@login_required
+@staff_member_required
+def gerenciar_horarios_bloqueios(request):
+    funcionamento = HorariodeFuncionamento.objects.order_by("id").first()
+    if not funcionamento:
+        funcionamento = HorariodeFuncionamento.objects.create(
+            dia_inicio=0,
+            dia_fim=5,
+            horario_inicio=datetime.time(8, 0),
+            horario_fim=datetime.time(18, 0),
+            almoco_inicio=datetime.time(12, 0),
+            almoco_fim=datetime.time(13, 0),
+        )
+
+    if request.method == "POST":
+        acao = request.POST.get("acao")
+
+        if acao == "salvar_funcionamento":
+            try:
+                dia_inicio = int(request.POST.get("dia_inicio"))
+                dia_fim = int(request.POST.get("dia_fim"))
+                h_inicio = datetime.datetime.strptime(
+                    request.POST.get("horario_inicio"), "%H:%M"
+                ).time()
+                h_fim = datetime.datetime.strptime(
+                    request.POST.get("horario_fim"), "%H:%M"
+                ).time()
+            except (ValueError, TypeError):
+                messages.error(request, "Preencha corretamente os dias e horários de funcionamento.")
+                return redirect("gerenciar_horarios_bloqueios")
+
+            almoco_ini_str = (request.POST.get("almoco_inicio") or "").strip()
+            almoco_fim_str = (request.POST.get("almoco_fim") or "").strip()
+
+            almoco_ini = None
+            almoco_fim = None
+            if almoco_ini_str or almoco_fim_str:
+                if not (almoco_ini_str and almoco_fim_str):
+                    messages.error(request, "Informe o início e o fim do intervalo de almoço.")
+                    return redirect("gerenciar_horarios_bloqueios")
+                try:
+                    almoco_ini = datetime.datetime.strptime(almoco_ini_str, "%H:%M").time()
+                    almoco_fim = datetime.datetime.strptime(almoco_fim_str, "%H:%M").time()
+                except ValueError:
+                    messages.error(request, "Horário de almoço inválido.")
+                    return redirect("gerenciar_horarios_bloqueios")
+
+                if almoco_ini >= almoco_fim:
+                    messages.error(request, "O início do almoço deve ser anterior ao fim do almoço.")
+                    return redirect("gerenciar_horarios_bloqueios")
+
+            if dia_inicio > dia_fim or h_inicio >= h_fim:
+                messages.error(request, "Verifique o intervalo de dias e horários de funcionamento.")
+                return redirect("gerenciar_horarios_bloqueios")
+
+            funcionamento.dia_inicio = dia_inicio
+            funcionamento.dia_fim = dia_fim
+            funcionamento.horario_inicio = h_inicio
+            funcionamento.horario_fim = h_fim
+            funcionamento.almoco_inicio = almoco_ini
+            funcionamento.almoco_fim = almoco_fim
+            funcionamento.save()
+
+            messages.success(request, "Grade de funcionamento e intervalo de almoço salvos com sucesso!")
+            return redirect("gerenciar_horarios_bloqueios")
+
+        elif acao == "adicionar_bloqueio":
+            data_ini_str = (request.POST.get("data_inicio") or "").strip()
+            data_fim_str = (request.POST.get("data_fim") or "").strip()
+            h_ini_str = (request.POST.get("horario_inicio") or "").strip()
+            h_fim_str = (request.POST.get("horario_fim") or "").strip()
+            motivo = (request.POST.get("motivo") or "").strip()
+
+            try:
+                d_inicio = datetime.datetime.strptime(data_ini_str, "%Y-%m-%d").date()
+                d_fim = datetime.datetime.strptime(data_fim_str or data_ini_str, "%Y-%m-%d").date()
+            except ValueError:
+                messages.error(request, "Informe datas válidas para o bloqueio.")
+                return redirect("gerenciar_horarios_bloqueios")
+
+            if d_inicio > d_fim:
+                messages.error(request, "A data inicial do bloqueio não pode ser maior que a data final.")
+                return redirect("gerenciar_horarios_bloqueios")
+
+            h_inicio = None
+            h_fim = None
+            if h_ini_str or h_fim_str:
+                if not (h_ini_str and h_fim_str):
+                    messages.error(request, "Informe o horário inicial e final do bloqueio ou deixe ambos em branco.")
+                    return redirect("gerenciar_horarios_bloqueios")
+                try:
+                    h_inicio = datetime.datetime.strptime(h_ini_str, "%H:%M").time()
+                    h_fim = datetime.datetime.strptime(h_fim_str, "%H:%M").time()
+                except ValueError:
+                    messages.error(request, "Horário de bloqueio inválido.")
+                    return redirect("gerenciar_horarios_bloqueios")
+
+                if h_inicio >= h_fim:
+                    messages.error(request, "O horário inicial do bloqueio deve ser anterior ao final.")
+                    return redirect("gerenciar_horarios_bloqueios")
+
+            BloqueioHorario.objects.create(
+                data_inicio=d_inicio,
+                data_fim=d_fim,
+                horario_inicio=h_inicio,
+                horario_fim=h_fim,
+                motivo=motivo[:50],
+            )
+            messages.success(request, "Bloqueio cadastrado com sucesso!")
+            return redirect("gerenciar_horarios_bloqueios")
+
+    bloqueios = BloqueioHorario.objects.all()
+    return render(
+        request,
+        "barber_grid/gerenciar_horarios_bloqueios.html",
+        {
+            "funcionamento": funcionamento,
+            "bloqueios": bloqueios,
+            "dias_semana": HorariodeFuncionamento._meta.get_field("dia_inicio").choices,
+        },
+    )
+
+
+@login_required
+@staff_member_required
+def excluir_bloqueio(request, bloqueio_id):
+    bloqueio = get_object_or_404(BloqueioHorario, id=bloqueio_id)
+    bloqueio.delete()
+    messages.success(request, "Bloqueio removido com sucesso!")
+    return redirect("gerenciar_horarios_bloqueios")
 
 @staff_member_required
 def painel_admin(request):
@@ -809,7 +958,7 @@ def alterar_senha_admin(request):
         {"formulario": formulario}
     )
 
-"""
+
 @staff_member_required
 def lista_servicos(request):
     servicos = Servico.objects.all()
@@ -827,7 +976,7 @@ def lista_servicos(request):
         {"servicos": servicos}
     )
 
-"""
+
 @staff_member_required
 def servico(request):
     if request.method == "POST":
@@ -972,8 +1121,8 @@ def editar_servico(request, servico_id):
             servico.imagem = request.FILES["imagem"]
 
         servico.save()
-        #messages.success(request, "Serviço atualizado com sucesso!")
-        return redirect("pagina_servicos")
+        messages.success(request, "Serviço atualizado com sucesso!")
+        return redirect("servicos")
 
     return render(request, "barber_grid/editar_servico.html", {"servico": servico})
 
