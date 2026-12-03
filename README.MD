@@ -142,125 +142,100 @@ O projeto segue o padrão **MVT (Model-View-Template)** do Django, com validaç�
 ## 📁 Estrutura do projeto
 
 ```text
-└── alvarogit-ops-sistema-de-barbearia/
-    ├── README.MD
-    ├── docker-compose.yml
-    ├── dockerfile
-    ├── entrypoint.sh
-    ├── manage.py
-    ├── requirements-prod.txt
-    ├── requirements.txt
-    ├── .env.exemplo
-    ├── barber_grid/
-    │   ├── __init__.py
-    │   ├── admin.py
-    │   ├── apps.py
-    │   ├── context_processors.py
-    │   ├── models.py
-    │   ├── tests.py
-    │   ├── urls.py
-    │   ├── views.py
-    │   ├── docs/
-    │   │   └── 3 - manual do usuario/
-    │   │       └── index.html
-    │   ├── migrations/
-    │   │   ├── 0001_initial.py
-    │   │   └── __init__.py
-    │   ├── static/
-    │   │   ├── css/
-    │   │   │   └── estilo.css
-    │   │   └── js/
-    │   │       └── script.js
-    │   └── templates/
-    │       └── barber_grid/
-    │           ├── admin_confirmar.html
-    │           ├── agendamento.html
-    │           ├── alterar_senha.html
-    │           ├── alterar_senha_admin.html
-    │           ├── assunto_redefinir_senha.txt
-    │           ├── base.html
-    │           ├── base_admin.html
-    │           ├── confirmar-agendamento.html
-    │           ├── dados_negocio.html
-    │           ├── detalhe-agendamento.html
-    │           ├── editar_perfil.html
-    │           ├── editar_perfil_admin.html
-    │           ├── editar_servico.html
-    │           ├── email_redefinir_senha.html
-    │           ├── enviado.html
-    │           ├── esqueci_senha.html
-    │           ├── esqueci_senha.html.save
-    │           ├── historico_agendamentos.html
-    │           ├── inicio.html
-    │           ├── inicio.html.save
-    │           ├── login.html
-    │           ├── novo_servico.html
-    │           ├── pagina_servicos.html
-    │           ├── painel_admin.html
-    │           ├── redefinir_senha.html
-    │           ├── redefinir_senha_concluido.html
-    │           ├── registro.html
-    │           ├── registro.html.save
-    │           ├── servicos.html
-    │           ├── sucesso.html
-    │           └── usuario_historico.html
-    ├── config/
-    │   ├── __init__.py
-    │   ├── asgi.py
-    │   ├── settings.py
-    │   ├── urls.py
-    │   └── wsgi.py
-    ├── media/
-    │   └── servicos/
-    │       ├── images.jfif
-    │       └── mens-skin-fade-haircut-260nw-2651397297.webp
-    ├── nginx/
-    │   ├── nginx.conf
-    │   └── .dockerignore
-    └── staticfiles/
-        ├── admin/
-        │   ├── css/
-        │   │   ├── autocomplete.css
-        │   │   ├── base.css
-        │   │   ├── changelists.css
-        │   │   ├── dark_mode.css
-        │   │   ├── dashboard.css
-        │   │   ├── forms.css
-        │   │   ├── login.css
-        │   │   ├── nav_sidebar.css
-        │   │   ├── responsive.css
-        │   │   ├── responsive_rtl.css
-        │   │   ├── rtl.css
-        │   │   ├── unusable_password_field.css
-        │   │   └── widgets.css
-        │   ├── img/
-        │   │   └── README.md
-        │   └── js/
-        │       ├── actions.js
-        │       ├── autocomplete.js
-        │       ├── calendar.js
-        │       ├── cancel.js
-        │       ├── change_form.js
-        │       ├── core.js
-        │       ├── filters.js
-        │       ├── inlines.js
-        │       ├── jquery.init.js
-        │       ├── nav_sidebar.js
-        │       ├── popup_response.js
-        │       ├── prepopulate.js
-        │       ├── prepopulate_init.js
-        │       ├── SelectBox.js
-        │       ├── SelectFilter2.js
-        │       ├── theme.js
-        │       ├── urlify.js
-        │       └── admin/
-        │           ├── DateTimeShortcuts.js
-        │           └── RelatedObjectLookups.js
-        ├── css/
-        │   └── estilo.css
-        └── js/
-            └── script.js
-
+alvarogit-ops-sistema-de-barbearia/
+├── .env.exemplo
+├── .gitignore
+├── docker-compose.yml
+├── dockerfile
+├── entrypoint.sh
+├── manage.py
+├── README.MD
+├── requirements.txt
+├── requirements-prod.txt
+│
+├── config/
+│   ├── __init__.py
+│   ├── asgi.py
+│   ├── settings.py
+│   ├── urls.py
+│   └── wsgi.py
+│
+├── barber_grid/
+│   ├── __init__.py
+│   ├── admin.py
+│   ├── apps.py
+│   ├── context_processors.py
+│   ├── models.py
+│   ├── tests.py
+│   ├── urls.py
+│   ├── views.py
+│   │
+│   ├── migrations/
+│   │   ├── __init__.py
+│   │   └── 0001_initial.py
+│   │
+│   ├── static/
+│   │   ├── css/
+│   │   │   └── estilo.css
+│   │   └── js/
+│   │       └── script.js
+│   │
+│   ├── templates/
+│   │   └── barber_grid/
+│   │       ├── base.html
+│   │       ├── base_admin.html
+│   │       ├── inicio.html
+│   │       ├── registro.html
+│   │       ├── login.html
+│   │       ├── esqueci_senha.html
+│   │       ├── redefinir_senha.html
+│   │       ├── redefinir_senha_concluido.html
+│   │       ├── alterar_senha.html
+│   │       ├── alterar_senha_admin.html
+│   │       ├── assunto_redefinir_senha.txt
+│   │       ├── email_redefinir_senha.html
+│   │       ├── enviado.html
+│   │       ├── editar_perfil.html
+│   │       ├── editar_perfil_admin.html
+│   │       ├── usuario_historico.html
+│   │       ├── historico_agendamentos.html
+│   │       ├── pagina_servicos.html
+│   │       ├── servicos.html
+│   │       ├── novo_servico.html
+│   │       ├── editar_servico.html
+│   │       ├── agendamento.html
+│   │       ├── confirmar-agendamento.html
+│   │       ├── detalhe-agendamento.html
+│   │       ├── admin_confirmar.html
+│   │       ├── dados_negocio.html
+│   │       ├── painel_admin.html
+│   │       └── sucesso.html
+│   │
+│   └── docs/
+│       ├── 1 - analise-de-requisitos/
+│       │   └── analise_requisitos_barbearia.docx
+│       ├── 2 - diagramas-de-casos-de-uso/
+│       │   ├── Atores.pdf
+│       │   └── Gerenciamento do Sistema.pdf
+│       ├── 3 - manual-do-usuario/
+│       │   └── index.html
+│       ├── 4 - arquitetura.md
+│       ├── 5 - banco-de-dados.md
+│       └── 6 - manutencao.md
+│
+├── media/
+│   └── servicos/
+│       ├── images.jfif
+│       └── mens-skin-fade-haircut-260nw-2651397297.webp
+│
+├── nginx/
+│   ├── .dockerignore
+│   └── nginx.conf
+│
+└── staticfiles/                # Gerado automaticamente pelo collectstatic
+    ├── admin/
+    ├── css/
+    └── js/
 ```
 
 ---
@@ -431,9 +406,9 @@ python manage.py test barber_grid
 
 ### Documentação Técnica Complementar
 
-* [Arquitetura e Fluxos do Sistema](https://www.google.com/search?q=docs/01-arquitetura.md)
-* [Modelagem de Dados e Regras de Disponibilidade](https://www.google.com/search?q=docs/02-banco-de-dados.md)
-* [Guia de Manutenção, Testes e Evolução](https://www.google.com/search?q=docs/03-manutencao.md)
+- [Arquitetura e Fluxos do Sistema](barber_grid/docs/4%20-%20arquitetura.md)
+- [Modelagem de Dados e Regras de Disponibilidade](barber_grid/docs/5%20-%20banco-de-dados.md)
+- [Guia de Manutenção, Testes e Evolução](barber_grid/docs/6%20-%20manutencao.md)
 
 ---
 
