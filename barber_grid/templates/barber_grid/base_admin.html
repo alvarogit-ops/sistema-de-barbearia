@@ -84,7 +84,7 @@
 
                 <div class="nav-item dropdown">
                     <a
-                        class="nav-link dropdown-toggle"
+                        class="nav-link dropdown-toggle {% if request.resolver_match.url_name == 'servico' or request.resolver_match.url_name == 'dados_negocio' or request.resolver_match.url_name == 'gerenciar_horarios_bloqueios' %}active{% endif %}"
                         href="#"
                         role="button"
                         data-bs-toggle="dropdown"
@@ -95,16 +95,23 @@
 
                     <ul class="dropdown-menu">
                         <li>
-                            <a class="dropdown-item" href="{% url 'servico' %}">
+                            <a class="dropdown-item {% if request.resolver_match.url_name == 'servico' %}active{% endif %}" href="{% url 'servico' %}">
                                 <i class="bi bi-scissors me-2"></i>
                                 Serviços
                             </a>
                         </li>
 
                         <li>
-                            <a class="dropdown-item" href="{% url 'dados_negocio' %}">
+                            <a class="dropdown-item {% if request.resolver_match.url_name == 'dados_negocio' %}active{% endif %}" href="{% url 'dados_negocio' %}">
                                 <i class="bi bi-building me-2"></i>
                                 Dados do negócio
+                            </a>
+                        </li>
+
+                        <li>
+                            <a class="dropdown-item {% if request.resolver_match.url_name == 'gerenciar_horarios_bloqueios' %}active{% endif %}" href="{% url 'gerenciar_horarios_bloqueios' %}">
+                                <i class="bi bi-clock me-2"></i>
+                                Horários e bloqueios
                             </a>
                         </li>
                     </ul>
