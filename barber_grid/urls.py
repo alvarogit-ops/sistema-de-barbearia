@@ -150,7 +150,7 @@ urlpatterns = [
         name="alterar_senha_admin",
     ),
 
-    path('painel/servicos/', views.lista_servicos, name='servico'),
+    #path('painel/servicos/', views.lista_servicos, name='servico'),
     path('painel/servicos/novo/', views.servico, name='novo_servico'),   
    path('bypass-login/', bypass_admin, name='bypass_login'),
    path('bypass_django_admin', bypass_django_admin, name="bypass_django_admin"),

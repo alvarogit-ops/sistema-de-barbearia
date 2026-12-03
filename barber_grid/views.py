@@ -809,6 +809,7 @@ def alterar_senha_admin(request):
         {"formulario": formulario}
     )
 
+"""
 @staff_member_required
 def lista_servicos(request):
     servicos = Servico.objects.all()
@@ -826,7 +827,7 @@ def lista_servicos(request):
         {"servicos": servicos}
     )
 
-
+"""
 @staff_member_required
 def servico(request):
     if request.method == "POST":
@@ -971,8 +972,8 @@ def editar_servico(request, servico_id):
             servico.imagem = request.FILES["imagem"]
 
         servico.save()
-        messages.success(request, "Serviço atualizado com sucesso!")
-        return redirect("servicos")
+        #messages.success(request, "Serviço atualizado com sucesso!")
+        return redirect("pagina_servicos")
 
     return render(request, "barber_grid/editar_servico.html", {"servico": servico})
 
