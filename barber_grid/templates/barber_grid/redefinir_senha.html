@@ -1,4 +1,3 @@
-
 {% load static %}
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -8,9 +7,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <link
-    rel="icon"
-    href="{% if negocio and negocio.icone %}{{ negocio.icone.url }}{% else %}{% static 'img/favicon.ico' %}{% endif %}"
->
+        rel="icon"
+        href="{% if negocio and negocio.icone %}{{ negocio.icone.url }}{% else %}{% static 'img/favicon.ico' %}{% endif %}"
+    >
 
     <link
         rel="stylesheet"
@@ -60,7 +59,8 @@
   @media (max-width: 767.98px) {
     #imagem_logotipo,
     .logo-barbearia {
-      height: 84px !important;      max-width: 85vw !important;
+      height: 84px !important;
+      max-width: 85vw !important;
     }
 
     .img-titulo-negocio {
@@ -78,15 +78,15 @@
             <div class="login-brand">
                 <a href="{% url 'inicio' %}">
                     <img
-    id="imagem_logotipo"
-    src="{% if negocio and negocio.logo %}{{ negocio.logo.url }}{% else %}{% static 'img/logo_tema_escuro.png' %}{% endif %}"
-    data-logo-escuro="{% static 'img/logo_tema_escuro.png' %}"
-    data-logo-claro="{% static 'img/logo_tema_claro.png' %}"
-    data-logo-customizado="{% if negocio and negocio.logo %}1{% else %}0{% endif %}"
-    alt="{{ negocio.nome|default:'Barber Grid' }}"
->
+                        id="imagem_logotipo"
+                        src="{% if negocio and negocio.logo %}{{ negocio.logo.url }}{% else %}{% static 'img/logo_tema_escuro.png' %}{% endif %}"
+                        data-logo-escuro="{% static 'img/logo_tema_escuro.png' %}"
+                        data-logo-claro="{% static 'img/logo_tema_claro.png' %}"
+                        data-logo-customizado="{% if negocio and negocio.logo %}1{% else %}0{% endif %}"
+                        alt="{{ negocio.nome|default:'Barber Grid' }}"
+                    >
                 </a>
-<h1 class="mb-0">{{ negocio.nome|default:'Barber Grid' }}</h1>
+                <h1 class="mb-0">{{ negocio.nome|default:'Barber Grid' }}</h1>
             </div>
 
             <div class="login-card">
@@ -130,6 +130,15 @@
                                     autocomplete="new-password"
                                     required
                                 >
+
+                                <button
+                                    type="button"
+                                    class="btn btn-outline-secondary toggle-senha"
+                                    data-target="id_new_password1"
+                                    aria-label="Mostrar ou ocultar nova senha"
+                                >
+                                    <i class="bi bi-eye-slash"></i>
+                                </button>
                             </div>
 
                             {% for error in form.new_password1.errors %}
@@ -161,6 +170,15 @@
                                     autocomplete="new-password"
                                     required
                                 >
+
+                                <button
+                                    type="button"
+                                    class="btn btn-outline-secondary toggle-senha"
+                                    data-target="id_new_password2"
+                                    aria-label="Mostrar ou ocultar confirmação de senha"
+                                >
+                                    <i class="bi bi-eye"></i>
+                                </button>
                             </div>
 
                             {% for error in form.new_password2.errors %}
@@ -234,7 +252,7 @@ function aplicarTema(escuro) {
         escuro ? "dark" : "light"
     );
 
-    const logo = document.getElementById("imagem_logotipo"); // use "logo" no base.html
+    const logo = document.getElementById("imagem_logotipo");
 
     if (logo && logo.dataset.logoCustomizado !== "1") {
         logo.src = escuro
@@ -247,6 +265,19 @@ aplicarTema(temaEscuro.matches);
 
 temaEscuro.addEventListener("change", (evento) => {
     aplicarTema(evento.matches);
+});
+
+document.querySelectorAll(".toggle-senha").forEach((botao) => {
+    botao.addEventListener("click", () => {
+        const input = document.getElementById(botao.dataset.target);
+        const icone = botao.querySelector("i");
+        if (!input || !icone) return;
+
+        const senhaVisivel = input.type === "password";
+        input.type = senhaVisivel ? "text" : "password";
+        icone.classList.toggle("bi-eye", senhaVisivel);
+        icone.classList.toggle("bi-eye-slash", !senhaVisivel);
+    });
 });
     </script>
     

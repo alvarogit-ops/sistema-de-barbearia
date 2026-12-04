@@ -41,9 +41,11 @@
                             {{ agendamento.servico.nome_servico }}
                         </div>
 
-                        <small class="text-secondary">
-                          Barbeiro {{ agendamento.barbeiro.nome|default:"Profissional" }}
-                        </small>
+           {% if agendamento.barbeiro %}
+    <small class="text-secondary d-block">
+        Barbeiro: {{ agendamento.barbeiro.nome }}
+    </small>
+{% endif %}                       
 
                     </div>
 

@@ -103,6 +103,18 @@ class BloqueioHorario(models.Model):
 
 
 class Agendamento(models.Model):
+
+    @property
+    def nome_profissional(self):
+        if self.barbeiro:
+            if getattr(self.barbeiro, "nome", None):
+                return self.barbeiro.nome
+            if getattr(self.barbeiro, "usuario", None):
+                return (
+                    self.barbeiro.usuario.get_full_name().strip()
+                    or self.barbeiro.usuario.username
+                )
+        return "Profissional"
     cliente = models.ForeignKey(
         Cliente,
         on_delete=models.CASCADE

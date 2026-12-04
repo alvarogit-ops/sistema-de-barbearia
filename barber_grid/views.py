@@ -44,6 +44,11 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.contrib.auth import get_user_model
 from functools import wraps
 
+from barber_grid.utils_verificacao import (
+    gerar_e_salvar_codigo_sessao,
+    validar_codigo_sessao,
+)
+
 User = get_user_model()
 from django.contrib.auth import get_user_model
 
@@ -323,6 +328,26 @@ def login(request):
 
     return render(request, "barber_grid/login.html")
 
+def _enviar_email_codigo(nome: str, email: str, codigo: str, reenvio: bool = False):
+    assunto = (
+        "Novo código de verificação — Barber Grid"
+        if reenvio
+        else "Código de verificação — Barber Grid"
+    )
+    introducao = (
+        "Aqui está o seu novo código de verificação:"
+        if reenvio
+        else f"Olá, {nome}!\n\nSeu código de verificação é:"
+    )
+    send_mail(
+        subject=assunto,
+        message=f"{introducao} {codigo}\nEle expira em 10 minutos.",
+        from_email=settings.DEFAULT_FROM_EMAIL,
+        recipient_list=[email],
+        fail_silently=False,
+    )
+
+
 def registro(request):
     if request.user.is_authenticated:
         return redirect("painel_admin" if request.user.is_staff else "pagina_servicos")
@@ -352,22 +377,80 @@ def registro(request):
                 messages.error(request, mensagem)
             return render(request, "barber_grid/registro.html")
 
-        usuario = User.objects.create_user(
+        email_normalizado = email.lower()
+        request.session["cadastro_pendente"] = {
+            "nome": nome,
+            "telefone": telefone,
+            "email": email_normalizado,
+            "senha_hash": make_password(password),
+        }
+
+        codigo = gerar_e_salvar_codigo_sessao(request, email=email_normalizado, minutos=10)
+        _enviar_email_codigo(nome=nome, email=email_normalizado, codigo=codigo, reenvio=False)
+
+        messages.info(request, "Enviamos um código de verificação para o seu e-mail.")
+        return redirect("verificar_email")
+
+    return render(request, "barber_grid/registro.html")
+
+
+def verificar_email(request):
+    if request.user.is_authenticated:
+        return redirect("painel_admin" if request.user.is_staff else "pagina_servicos")
+
+    pendente = request.session.get("cadastro_pendente")
+    if not pendente:
+        messages.warning(request, "Nenhum cadastro pendente encontrado. Preencha o formulário novamente.")
+        return redirect("registro")
+
+    email = pendente["email"]
+
+    if request.method == "POST":
+        if request.POST.get("acao") == "reenviar":
+            novo_codigo = gerar_e_salvar_codigo_sessao(request, email=email, minutos=10)
+            _enviar_email_codigo(
+                nome=pendente["nome"],
+                email=email,
+                codigo=novo_codigo,
+                reenvio=True,
+            )
+            messages.success(request, "Um novo código foi enviado para o seu e-mail.")
+            return redirect("verificar_email")
+
+        codigo_digitado = request.POST.get("codigo") or ""
+        valido, mensagem = validar_codigo_sessao(
+            request,
+            email=email,
+            codigo_digitado=codigo_digitado,
+        )
+
+        if not valido:
+            messages.error(request, mensagem)
+            return render(request, "barber_grid/verificar_email.html", {"email": email})
+
+        if User.objects.filter(username__iexact=email).exists() or User.objects.filter(email__iexact=email).exists():
+            request.session.pop("cadastro_pendente", None)
+            messages.error(request, "Este e-mail já está cadastrado.")
+            return redirect("login")
+
+        usuario = User(
             username=email,
             email=email,
-            first_name=nome,
-            password=password,
+            first_name=pendente["nome"],
+            password=pendente["senha_hash"],
         )
+        usuario.save()
 
         Cliente.objects.create(
             usuario=usuario,
-            telefone=telefone,
+            telefone=pendente["telefone"],
         )
 
+        request.session.pop("cadastro_pendente", None)
         messages.success(request, "Conta criada com sucesso!")
         return redirect("login")
 
-    return render(request, "barber_grid/registro.html")
+    return render(request, "barber_grid/verificar_email.html", {"email": email})
 
 @login_required
 def agendamento(request, servico_id):

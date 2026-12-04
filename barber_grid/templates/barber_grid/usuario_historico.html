@@ -96,10 +96,13 @@
                                 {{ agendamento.servico.nome_servico }}
                             </div>
 
-                           <small class="text-secondary">
-    Barbeiro {{ agendamento.barbeiro.nome|default:agendamento.barbeiro.usuario.get_full_name|default:agendamento.barbeiro.usuario.username|default:"Profissional" }}
+<small class="text-secondary">
+    {% if agendamento.barbeiro %}
+        Barbeiro {{ agendamento.barbeiro.nome|default:agendamento.barbeiro.usuario.username }}
+    {% else %}
+        Barbeiro Profissional
+    {% endif %}
 </small>
-
                         </div>
 
 

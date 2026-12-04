@@ -6,10 +6,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<link
-    rel="icon"
-    href="{% if negocio and negocio.icone %}{{ negocio.icone.url }}{% else %}{% static 'img/favicon.ico' %}{% endif %}"
->
+    <link
+        rel="icon"
+        href="{% if negocio and negocio.icone %}{{ negocio.icone.url }}{% else %}{% static 'img/favicon.ico' %}{% endif %}"
+    >
     <link
         rel="stylesheet"
         href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
@@ -33,7 +33,7 @@
         rel="stylesheet"
     >
 
-   <title>Entrar | {{ negocio.nome|default:'Barber Grid' }}</title>
+    <title>Entrar | {{ negocio.nome|default:'Barber Grid' }}</title>
 </head>
 
 <body class="bg-body text-body">
@@ -45,24 +45,24 @@
             <div class="login-brand">
                 <a href="{% url 'inicio' %}">
                     <img
-    id="imagem_logotipo"
-    src="{% if negocio.logo %}{{ negocio.logo.url }}{% else %}{% static 'img/logo_tema_escuro.png' %}{% endif %}"
-    alt="{{ negocio.nome|default:'Barber Grid' }}"
-    class="img-fluid"
-    style="max-height: 48px; background: transparent;"
->
+                        id="imagem_logotipo"
+                        src="{% if negocio.logo %}{{ negocio.logo.url }}{% else %}{% static 'img/logo_tema_escuro.png' %}{% endif %}"
+                        alt="{{ negocio.nome|default:'Barber Grid' }}"
+                        class="img-fluid"
+                        style="max-height: 48px; background: transparent;"
+                    >
                 </a>
 
                 <h1 class="mb-0">
-  {% if negocio.imagem_titulo %}
-    <img src="{{ negocio.imagem_titulo.url }}"
-         alt="{{ negocio.nome|default:'Barber Grid' }}"
-         class="img-fluid"
-         style="max-height: 48px; background: transparent;">
-  {% else %}
-    {{ negocio.nome|default:'Barber Grid' }}
-  {% endif %}
-</h1>
+                    {% if negocio.imagem_titulo %}
+                        <img src="{{ negocio.imagem_titulo.url }}"
+                             alt="{{ negocio.nome|default:'Barber Grid' }}"
+                             class="img-fluid"
+                             style="max-height: 48px; background: transparent;">
+                    {% else %}
+                        {{ negocio.nome|default:'Barber Grid' }}
+                    {% endif %}
+                </h1>
             </div>
 
             <div class="login-card">
@@ -86,7 +86,7 @@
 
                     <div class="mb-3">
                         <label for="username" class="form-label">
-                           Email
+                            Email
                         </label>
 
                         <div class="input-group">
@@ -95,13 +95,13 @@
                             </span>
 
                             <input
-                            type="text"
-                            name="username"
-                            id="username"
-                            class="form-control"
-                            placeholder="Digite seu usuário ou email"
-                            autocomplete="username"
-                            required
+                                type="text"
+                                name="username"
+                                id="username"
+                                class="form-control"
+                                placeholder="Digite seu usuário ou email"
+                                autocomplete="username"
+                                required
                             >
                         </div>
                     </div>
@@ -125,6 +125,15 @@
                                 autocomplete="current-password"
                                 required
                             >
+
+                            <button
+                                type="button"
+                                class="btn btn-outline-secondary"
+                                id="toggle-senha"
+                                aria-label="Mostrar ou ocultar senha"
+                            >
+                                <i class="bi bi-eye-slash"></i>
+                            </button>
                         </div>
                     </div>
 
@@ -149,17 +158,32 @@
             </div>
 
             <div class="text-center mt-3">
-    <a href="https://alvarogit-ops.github.io/manual-sistema-de-barbearia/" target="_blank" class="text-decoration-none fs-6 fw-bold">
-        <i class="bi bi-question-circle me-1"></i> Precisa de ajuda? Leia o Manual
-    </a>
-</div>
-            
+                <a href="https://alvarogit-ops.github.io/manual-sistema-de-barbearia/" target="_blank" class="text-decoration-none fs-6 fw-bold">
+                    <i class="bi bi-question-circle me-1"></i> Precisa de ajuda? Leia o Manual
+                </a>
+            </div>
 
         </div>
 
     </main>
 
     <script>
+        const botaoSenha = document.getElementById("toggle-senha");
+        const campoSenha = document.getElementById("senha");
+
+        if (botaoSenha && campoSenha) {
+            botaoSenha.addEventListener("click", () => {
+                const icone = botaoSenha.querySelector("i");
+                const senhaVisivel = campoSenha.type === "password";
+
+                campoSenha.type = senhaVisivel ? "text" : "password";
+
+                if (icone) {
+                    icone.classList.toggle("bi-eye", senhaVisivel);
+                    icone.classList.toggle("bi-eye-slash", !senhaVisivel);
+                }
+            });
+        }
     </script>
 
 </body>

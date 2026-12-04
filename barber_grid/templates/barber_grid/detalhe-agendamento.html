@@ -30,7 +30,11 @@
 
             <div class="list-group-item">
                 <strong>Barbeiro:</strong>
-               Barbeiro {{ proxima_reserva.nome_barbeiro_exibicao }}
+               {% if agendamento.barbeiro %}
+    <small class="text-secondary d-block">
+        Barbeiro: {{ agendamento.barbeiro.nome }}
+    </small>
+{% endif %}
             </div>
 
             <div class="list-group-item">
