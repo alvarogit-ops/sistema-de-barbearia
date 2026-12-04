@@ -1,0 +1,74 @@
+{% extends 'barber_grid/base_admin.html' %}
+
+{% block title %}Barbeiros | Barber Grid{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+    <h2 class="mb-4">Cadastrar Barbeiro</h2>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="POST" class="row g-3">
+                {% csrf_token %}
+                <input type="hidden" name="acao" value="criar">
+
+                <div class="col-md-6">
+                    <label for="nome_barbeiro" class="form-label">Nome do barbeiro</label>
+                    <input type="text" id="nome_barbeiro" name="nome" class="form-control" placeholder="Ex.: João Silva" required>
+                </div>
+
+                <div class="col-md-6">
+                    <label for="usuario_barbeiro" class="form-label">Usuário de acesso</label>
+                    <input type="text" id="usuario_barbeiro" name="username" class="form-control" placeholder="Ex.: joao.barbeiro" required>
+                </div>
+
+                <div class="col-md-6">
+                    <label for="email_barbeiro" class="form-label">E-mail (opcional)</label>
+                    <input type="email" id="email_barbeiro" name="email" class="form-control" placeholder="joao@exemplo.com">
+                </div>
+
+                <div class="col-md-6">
+                    <label for="senha_barbeiro" class="form-label">Senha</label>
+                    <input type="password" id="senha_barbeiro" name="senha" class="form-control" required>
+                </div>
+
+                <div class="col-12">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-person-plus me-1"></i>
+                        Criar conta e cadastrar barbeiro
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="list-group">
+        {% for barb in barbeiros %}
+            <div class="list-group-item d-flex justify-content-between align-items-center">
+                <div>
+                    <strong>{{ barb.nome }}</strong>
+                    <small class="text-secondary ms-2">(@{{ barb.usuario.username }})</small>
+                    {% if barb.ativo %}
+                        <span class="badge text-bg-success ms-2">Ativo</span>
+                    {% else %}
+                        <span class="badge text-bg-secondary ms-2">Inativo</span>
+                    {% endif %}
+                </div>
+
+                <form method="POST">
+                    {% csrf_token %}
+                    <input type="hidden" name="acao" value="alternar_ativo">
+                    <input type="hidden" name="barbeiro_id" value="{{ barb.id }}">
+                    <button type="submit" class="btn btn-sm btn-outline-secondary">
+                        {% if barb.ativo %}Desativar{% else %}Ativar{% endif %}
+                    </button>
+                </form>
+            </div>
+        {% empty %}
+            <div class="list-group-item text-secondary">
+                Nenhum barbeiro cadastrado ainda.
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends 'barber_grid/base.html' %}
+
+{% block navbar %}
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+        <a class="navbar-brand" href="{% url 'painel_barbeiro' %}">Barber Grid · Profissional</a>
+        <div class="navbar-nav ms-auto">
+            <a class="nav-link" href="{% url 'painel_barbeiro' %}">Minha Agenda</a>
+            <a class="nav-link" href="{% url 'logout' %}">Sair</a>
+        </div>
+    </div>
+</nav>
+{% endblock %}

@@ -18,12 +18,16 @@
 
             <div class="list-group-item">
                 <strong>Serviço:</strong>
-                {{ servico.nome_servico }}
+                {{ servico.nome_servico|default:servico.nome }}
             </div>
 
             <div class="list-group-item">
                 <strong>Barbeiro:</strong>
-                Felipe
+                {% if barbeiro %}
+                    {{ barbeiro.nome }}
+                {% else %}
+                    {{ nome_profissional_padrao|default:"Profissional" }}
+                {% endif %}
             </div>
 
             <div class="list-group-item">
@@ -56,6 +60,12 @@
                 <input type="hidden"
                        name="horario"
                        value="{{ horario }}">
+
+                {% if barbeiro %}
+                    <input type="hidden"
+                           name="barbeiro_id"
+                           value="{{ barbeiro.id }}">
+                {% endif %}
 
                 <div class="mb-3">
                     <label for="observacoes" class="form-label">

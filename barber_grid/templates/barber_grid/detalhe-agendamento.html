@@ -18,7 +18,7 @@
 
             <span
                 id="statusAgendamento"
-                class="badge text-dark bg-warning"
+                class="badge {% if agendamento.status == 'confirmado' %}bg-success{% elif agendamento.status == 'concluido' %}bg-primary{% elif agendamento.status == 'cancelado' or agendamento.status == 'nao_compareceu' %}bg-danger text-white{% else %}bg-warning text-dark{% endif %}"
             >
                 {{ agendamento.get_status_display }}
             </span>
@@ -29,20 +29,32 @@
         <div class="list-group list-group-flush">
 
             <div class="list-group-item">
-                <strong>Barbeiro:</strong> Felipe
+                <strong>Barbeiro:</strong>
+                {% if agendamento.barbeiro %}
+                    {{ agendamento.barbeiro.first_name|default:agendamento.barbeiro.username }}
+                {% else %}
+                    Felipe
+                {% endif %}
             </div>
 
             <div class="list-group-item">
-                <strong>Dia:</strong> {{ agendamento.data }}
+                <strong>Dia:</strong> {{ agendamento.data|date:"d/m/Y" }}
             </div>
 
             <div class="list-group-item">
-                <strong>Horário:</strong> {{ agendamento.horario }}
+                <strong>Horário:</strong> {{ agendamento.horario|time:"H:i" }}
             </div>
 
             <div class="list-group-item">
                 <strong>Preço:</strong> R$ {{ agendamento.servico.preco }}
             </div>
+
+            {% if agendamento.observacoes %}
+                <div class="list-group-item">
+                    <strong>Observações:</strong>
+                    <div class="mt-1 text-secondary" style="white-space: pre-line;">{{ agendamento.observacoes }}</div>
+                </div>
+            {% endif %}
 
         </div>
 
@@ -58,7 +70,7 @@
                     Voltar
                 </a>
 
-                {% if agendamento.status != 'cancelado' %}
+                {% if agendamento.status != 'cancelado' and agendamento.status != 'concluido' and agendamento.status != 'nao_compareceu' %}
 
                     <button
                         id="btnAbrirCancelamento"

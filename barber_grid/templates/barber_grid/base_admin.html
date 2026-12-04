@@ -84,7 +84,7 @@
 
                 <div class="nav-item dropdown">
                     <a
-                        class="nav-link dropdown-toggle {% if request.resolver_match.url_name == 'servico' or request.resolver_match.url_name == 'dados_negocio' or request.resolver_match.url_name == 'gerenciar_horarios_bloqueios' %}active{% endif %}"
+                        class="nav-link dropdown-toggle {% if request.resolver_match.url_name == 'servico' or request.resolver_match.url_name == 'cadastrar_barbeiro' or request.resolver_match.url_name == 'dados_negocio' or request.resolver_match.url_name == 'gerenciar_horarios_bloqueios' %}active{% endif %}"
                         href="#"
                         role="button"
                         data-bs-toggle="dropdown"
@@ -98,6 +98,13 @@
                             <a class="dropdown-item {% if request.resolver_match.url_name == 'servico' %}active{% endif %}" href="{% url 'servico' %}">
                                 <i class="bi bi-scissors me-2"></i>
                                 Serviços
+                            </a>
+                        </li>
+
+                        <li>
+                            <a class="dropdown-item {% if request.resolver_match.url_name == 'cadastrar_barbeiro' %}active{% endif %}" href="{% url 'cadastrar_barbeiro' %}">
+                                <i class="bi bi-person-badge me-2"></i>
+                                Barbeiros
                             </a>
                         </li>
 
@@ -128,21 +135,19 @@
                         data-bs-toggle="dropdown"
                         aria-expanded="false">
 
-                        {% with perfil=request.user.cliente %}
-                            {% if perfil.foto_perfil %}
-                                <img
-                                    src="{{ perfil.foto_perfil.url }}"
-                                    alt="Foto de perfil"
-                                    class="rounded-circle object-fit-cover"
-                                    style="width: 32px; height: 32px;"
-                                >
-                            {% else %}
-                                <i
-                                    class="bi bi-person-circle"
-                                    style="font-size: 24px;"
-                                ></i>
-                            {% endif %}
-                        {% endwith %}
+                        {% if request.user.cliente.foto_perfil %}
+                            <img
+                                src="{{ request.user.cliente.foto_perfil.url }}"
+                                alt="Foto de perfil"
+                                class="rounded-circle object-fit-cover"
+                                style="width: 32px; height: 32px;"
+                            >
+                        {% else %}
+                            <i
+                                class="bi bi-person-circle"
+                                style="font-size: 24px;"
+                            ></i>
+                        {% endif %}
 
                         {{ request.user.first_name|default:request.user.username }}
                     </button>

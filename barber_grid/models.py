@@ -1,5 +1,7 @@
 from django.db import models
 from django.contrib.auth.models import User
+from django.conf import settings
+
 
 # Create your models here.
 
@@ -30,14 +32,16 @@ class Servico(models.Model):
     def __str__(self):
         return self.nome_servico
 
+
 class Cliente(models.Model):
-    usuario = models.OneToOneField(User, on_delete = models.CASCADE)
-    telefone = models.CharField(max_length = 15)
+    usuario = models.OneToOneField(User, on_delete=models.CASCADE)
+    telefone = models.CharField(max_length=15)
     foto_perfil = models.ImageField(
-    upload_to="fotos_perfil/",
-    blank=True,
-    null=True
-)
+        upload_to="fotos_perfil/",
+        blank=True,
+        null=True
+    )
+
 
 DIA_DA_SEMANA_CHOICES = [
     (0, 'Segunda-Feira'),
@@ -48,6 +52,7 @@ DIA_DA_SEMANA_CHOICES = [
     (5, 'Sábado'),
     (6, 'Domingo'),
 ]
+
 DIAS_FERIADO = [
     (1, 1),    # Confraternização Universal
     (4, 21),   # Tiradentes
@@ -61,9 +66,12 @@ DIAS_FERIADO = [
 
 STATUS_CHOICES = [
     ('solicitado', 'Solicitado'),
-     ('confirmado', 'Confirmado'),
-     ('cancelado', 'Cancelado'),
+    ('confirmado', 'Confirmado'),
+    ('cancelado', 'Cancelado'),
+    ('concluido', 'Concluído'),
+    ('nao_compareceu', 'Não compareceu'),
 ]
+
 
 class HorariodeFuncionamento(models.Model):
     dia_inicio = models.PositiveSmallIntegerField(choices=DIA_DA_SEMANA_CHOICES)
@@ -93,6 +101,7 @@ class BloqueioHorario(models.Model):
     def __str__(self):
         return f"{self.data_inicio} a {self.data_fim} - {self.motivo or 'Bloqueio'}"
 
+
 class Agendamento(models.Model):
     cliente = models.ForeignKey(
         Cliente,
@@ -108,33 +117,58 @@ class Agendamento(models.Model):
 
     horario = models.TimeField()
 
-    status = models.CharField(max_length=20, choices= STATUS_CHOICES, default='solicitado')
+    observacoes = models.TextField(blank=True, default="")
+
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='solicitado')
+
     def __str__(self):
         return f"{self.cliente} - {self.servico} - {self.data} {self.horario}"
 
     barbeiro = models.ForeignKey(
-    User,
-    on_delete=models.PROTECT,
-    related_name="agendamentos_como_barbeiro", null=True, blank=True
+    "Barbeiro",
+    on_delete=models.SET_NULL,
+    null=True,
+    blank=True,
+    related_name="agendamentos",
 )
 
     class Meta:
         constraints = [
-        models.UniqueConstraint(
-            fields=["data", "horario"],
-            condition=~models.Q(status="cancelado"),
-            name="unico_agendamento_ativo"
-        )
-    ]
+            models.UniqueConstraint(
+                fields=["data", "horario"],
+                condition=~models.Q(status="cancelado"),
+                name="unico_agendamento_ativo"
+            )
+        ]
 
 
 class DadosNegocio(models.Model):
     nome = models.CharField(max_length=100, default="Barber Grid")
     descricao = models.TextField(blank=True, default="")
+    telefone = models.CharField(max_length=30, blank=True, default="")
+    endereco = models.CharField(max_length=200, blank=True, default="")
     imagem_titulo = models.ImageField(upload_to="negocio/", blank=True, null=True)
     logo = models.ImageField(upload_to="negocio/", blank=True, null=True)
     icone = models.ImageField(upload_to="negocio/", blank=True, null=True)
     imagem_fundo = models.ImageField(upload_to="negocio/", blank=True, null=True)
+
     def __str__(self):
         return self.nome
 
+class Barbeiro(models.Model):
+    nome = models.CharField(max_length=120)
+    ativo = models.BooleanField(default=True)
+    usuario = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="perfil_barbeiro",
+    )
+    criado_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["nome", "id"]
+
+    def __str__(self):
+        return self.nome

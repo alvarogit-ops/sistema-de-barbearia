@@ -96,9 +96,9 @@
                                 {{ agendamento.servico.nome_servico }}
                             </div>
 
-                            <small class="text-secondary">
-                                Barbeiro Felipe
-                            </small>
+                           <small class="text-secondary">
+    Barbeiro {{ agendamento.barbeiro.nome|default:agendamento.barbeiro.usuario.get_full_name|default:agendamento.barbeiro.usuario.username|default:nome_profissional_padrao|default:"Profissional" }}
+</small>
 
                         </div>
 
@@ -115,7 +115,19 @@
                                 {{ agendamento.get_status_display }}
                             </span>
 
-                        {% elif agendamento.status == 'cancelado' %}
+                        {% elif agendamento.status == 'concluido' %}
+
+                            <span class="badge text-white bg-primary">
+                                {{ agendamento.get_status_display }}
+                            </span>
+
+                        {% elif agendamento.status == 'cancelado' or agendamento.status == 'nao_compareceu' %}
+
+                            <span class="badge text-white bg-danger">
+                                {{ agendamento.get_status_display }}
+                            </span>
+
+                        {% else %}
 
                             <span class="badge bg-secondary">
                                 {{ agendamento.get_status_display }}
@@ -183,22 +195,28 @@
                                 {{ agendamento.servico.nome_servico }}
                             </div>
 
-                            <small class="text-secondary">
-                                Barbeiro Felipe
-                            </small>
+                           <small class="text-secondary">
+    Barbeiro {{ agendamento.nome_barbeiro_exibicao }}
+</small>
 
                         </div>
 
 
-                        {% if agendamento.status == 'cancelado' %}
+                        {% if agendamento.status == 'cancelado' or agendamento.status == 'nao_compareceu' %}
 
-                            <span class="badge bg-secondary">
+                            <span class="badge text-white bg-danger">
                                 {{ agendamento.get_status_display }}
                             </span>
 
                         {% elif agendamento.status == 'confirmado' %}
 
                             <span class="badge text-white bg-success">
+                                {{ agendamento.get_status_display }}
+                            </span>
+
+                        {% elif agendamento.status == 'concluido' %}
+
+                            <span class="badge text-white bg-primary">
                                 {{ agendamento.get_status_display }}
                             </span>
 

@@ -1,4 +1,3 @@
-
 {% extends 'barber_grid/base_admin.html' %}
 
 {% block title %}Novo Serviço | {{ negocio.nome|default:'Barber Grid' }}{% endblock %}
@@ -86,6 +85,33 @@
                         class="form-control"
                         accept="image/*"
                     >
+
+                    <div id="previewImagemContainer" class="mt-3 d-none">
+                        <div class="border rounded p-3 bg-body-tertiary d-flex align-items-center justify-content-between gap-3 flex-wrap">
+                            <div class="d-flex align-items-center gap-3">
+                                <img
+                                    id="previewImagem"
+                                    src="#"
+                                    alt="Pré-visualização da imagem do serviço"
+                                    class="rounded border"
+                                    style="width: 88px; height: 88px; object-fit: cover;"
+                                >
+                                <div>
+                                    <div class="small text-secondary">Imagem selecionada:</div>
+                                    <div id="nomeArquivoImagem" class="fw-semibold small text-break"></div>
+                                </div>
+                            </div>
+
+                            <button
+                                type="button"
+                                id="btnLimparImagem"
+                                class="btn btn-sm btn-outline-danger"
+                            >
+                                <i class="bi bi-x-lg me-1"></i>
+                                Remover
+                            </button>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="d-flex justify-content-end gap-2">
@@ -104,5 +130,66 @@
     </div>
 
 </div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const inputImagem = document.getElementById("id_imagem");
+    const previewContainer = document.getElementById("previewImagemContainer");
+    const previewImagem = document.getElementById("previewImagem");
+    const nomeArquivoImagem = document.getElementById("nomeArquivoImagem");
+    const btnLimparImagem = document.getElementById("btnLimparImagem");
+    const form = inputImagem ? inputImagem.closest("form") : null;
+
+    let currentObjectUrl = null;
+
+    function limparPreview() {
+        if (currentObjectUrl) {
+            URL.revokeObjectURL(currentObjectUrl);
+            currentObjectUrl = null;
+        }
+        if (inputImagem) {
+            inputImagem.value = "";
+        }
+        if (previewImagem) {
+            previewImagem.src = "#";
+        }
+        if (nomeArquivoImagem) {
+            nomeArquivoImagem.textContent = "";
+        }
+        if (previewContainer) {
+            previewContainer.classList.add("d-none");
+        }
+    }
+
+    if (inputImagem) {
+        inputImagem.addEventListener("change", function () {
+            const arquivo = this.files && this.files[0];
+            if (!arquivo) {
+                limparPreview();
+                return;
+            }
+
+            if (currentObjectUrl) {
+                URL.revokeObjectURL(currentObjectUrl);
+            }
+
+            currentObjectUrl = URL.createObjectURL(arquivo);
+            previewImagem.src = currentObjectUrl;
+            nomeArquivoImagem.textContent = arquivo.name;
+            previewContainer.classList.remove("d-none");
+        });
+    }
+
+    if (btnLimparImagem) {
+        btnLimparImagem.addEventListener("click", limparPreview);
+    }
+
+    if (form) {
+        form.addEventListener("reset", function () {
+            setTimeout(limparPreview, 0);
+        });
+    }
+});
+</script>
 
 {% endblock %}

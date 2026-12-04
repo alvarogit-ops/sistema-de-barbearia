@@ -1,7 +1,7 @@
 {% extends 'barber_grid/base.html' %}
 
 {% block title %}
-Início | Barber Grid
+Início | {{ negocio.nome|default:'Barber Grid' }}
 {% endblock %}
 
 {% block content %}
@@ -14,24 +14,52 @@ Início | Barber Grid
 
             <div class="text-center h-100 card">
 
-              <div class="card-body position-relative text-white d-flex flex-column justify-content-center align-items-center text-center"
-     {% if negocio and negocio.imagem_fundo %}
-         style="background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('{{ negocio.imagem_fundo.url }}'); background-size: cover; background-position: center; min-height: 160px;"
-     {% endif %}>
-    <div class="position-relative z-1">
-        {% if not negocio or not negocio.imagem_fundo %}
-            <i class="bi bi-scissors display-1 text-white"></i>
-        {% endif %}
-        {# Coloque aqui o texto que deve ficar por cima em branco #}
-    </div>
-</div>
+                <div class="card-body position-relative text-white d-flex flex-column justify-content-center align-items-center text-center"
+                     {% if negocio and negocio.imagem_fundo %}
+                         style="background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('{{ negocio.imagem_fundo.url }}'); background-size: cover; background-position: center; min-height: 160px;"
+                     {% else %}
+                         style="min-height: 160px;"
+                     {% endif %}>
+                    <div class="position-relative z-1">
+                        {% if not negocio or not negocio.imagem_fundo %}
+                            <i class="bi bi-scissors display-1 text-white"></i>
+                        {% endif %}
+                    </div>
+                </div>
 
-    <h4 class="mt-3">{{ negocio.nome|default:'Barber Grid' }}</h4>
+                <div class="px-3 pb-4 pt-3">
+                    <h4 class="mb-2">{{ negocio.nome|default:'Barber Grid' }}</h4>
 
-    <p class="text-secondary">
-        Agende seu próximo horário com facilidade.
-    </p>
-</div>
+                    {% if negocio and negocio.descricao %}
+                        <p class="text-secondary small mb-3">
+                            {{ negocio.descricao }}
+                        </p>
+                    {% else %}
+                        <p class="text-secondary small mb-3">
+                            Agende seu próximo horário com facilidade.
+                        </p>
+                    {% endif %}
+
+                    {% if negocio and negocio.telefone or negocio and negocio.endereco %}
+                        <div class="text-start small border-top pt-3 mt-2 d-flex flex-column gap-2">
+                            {% if negocio.telefone %}
+                                <div class="d-flex align-items-center gap-2 text-secondary">
+                                    <i class="bi bi-telephone text-primary"></i>
+                                    <span>{{ negocio.telefone }}</span>
+                                </div>
+                            {% endif %}
+
+                            {% if negocio.endereco %}
+                                <div class="d-flex align-items-start gap-2 text-secondary">
+                                    <i class="bi bi-geo-alt text-primary mt-1"></i>
+                                    <span>{{ negocio.endereco }}</span>
+                                </div>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                </div>
+
+            </div>
 
         </div>
 
@@ -39,7 +67,7 @@ Início | Barber Grid
         <div class="col-md-7">
 
             <h2>
-                Olá,  {{ request.user.first_name }}
+                Olá, {{ request.user.first_name|default:request.user.username }}
             </h2>
 
             <h5 class="mt-4">
@@ -57,11 +85,11 @@ Início | Barber Grid
                         <div class="text-center">
 
                             <div class="fw-bold">
-                                {{ proxima_reserva.horario }}
+                                {{ proxima_reserva.horario|time:"H:i" }}
                             </div>
 
                             <small class="text-secondary">
-                                {{ proxima_reserva.data }}
+                                {{ proxima_reserva.data|date:"d/m/Y" }}
                             </small>
 
                         </div>
@@ -74,13 +102,16 @@ Início | Barber Grid
                             </div>
 
                             <small class="text-secondary">
+                                {% if proxima_reserva.barbeiro %}
+                                    Barbeiro {{ proxima_reserva.barbeiro.first_name|default:proxima_reserva.barbeiro.username }}
+                                {% endif %}
                             </small>
 
                         </div>
 
 
-                        <span class="badge {% if proxima_reserva.status == 'confirmado' %}bg-success{% elif proxima_reserva.status == 'cancelado' %}bg-danger{% else %}bg-warning text-dark{% endif %}">
-                        {{ proxima_reserva.get_status_display }}
+                        <span class="badge {% if proxima_reserva.status == 'confirmado' %}bg-success{% elif proxima_reserva.status == 'concluido' %}bg-primary{% elif proxima_reserva.status == 'cancelado' or proxima_reserva.status == 'nao_compareceu' %}bg-danger{% else %}bg-warning text-dark{% endif %}">
+                            {{ proxima_reserva.get_status_display }}
                         </span>
 
                     </a>
