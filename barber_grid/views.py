@@ -45,6 +45,86 @@ from django.contrib.auth import get_user_model
 from functools import wraps
 
 User = get_user_model()
+from django.contrib.auth import get_user_model
+
+User = get_user_model()
+
+
+def _listar_profissionais_agendamento():
+    """Retorna opções de profissionais (barbeiros ativos e admins) para o agendamento."""
+    opcoes = []
+
+    for barbeiro in Barbeiro.objects.filter(ativo=True).order_by("nome"):
+        opcoes.append({
+            "chave": f"barbeiro:{barbeiro.id}",
+            "tipo": "barbeiro",
+            "id": barbeiro.id,
+            "nome": barbeiro.nome,
+            "rotulo": f"{barbeiro.nome} (Barbeiro)",
+            "objeto": barbeiro,
+        })
+
+    admins = (
+        User.objects.filter(is_active=True)
+        .filter(models.Q(is_staff=True) | models.Q(is_superuser=True))
+        .order_by("first_name", "username")
+    )
+    for admin_user in admins:
+        # Evita duplicar caso o admin também esteja cadastrado na tabela Barbeiro
+        ja_existe_barbeiro = Barbeiro.objects.filter(usuario=admin_user, ativo=True).exists()
+        if ja_existe_barbeiro:
+            continue
+
+        nome_admin = (
+            admin_user.get_full_name().strip()
+            or admin_user.username
+        )
+        opcoes.append({
+            "chave": f"admin:{admin_user.id}",
+            "tipo": "admin",
+            "id": admin_user.id,
+            "nome": nome_admin,
+            "rotulo": f"{nome_admin} (Admin)",
+            "objeto": admin_user,
+        })
+
+    return opcoes
+
+
+def _resolver_profissional_selecionado(chave_ou_id):
+    """
+    Aceita formatos como:
+    - 'barbeiro:1' ou '1' -> retorna ('barbeiro', Barbeiro)
+    - 'admin:2' -> retorna ('admin', User)
+    """
+    if not chave_ou_id:
+        return None, None
+
+    valor = str(chave_ou_id).strip()
+    if valor.startswith("admin:"):
+        try:
+            admin_id = int(valor.split(":", 1)[1])
+            admin_user = User.objects.filter(
+                id=admin_id,
+                is_active=True,
+            ).filter(models.Q(is_staff=True) | models.Q(is_superuser=True)).first()
+            if admin_user:
+                return "admin", admin_user
+        except (ValueError, TypeError):
+            return None, None
+
+    if valor.startswith("barbeiro:"):
+        valor = valor.split(":", 1)[1]
+
+    try:
+        barbeiro_id = int(valor)
+        barbeiro = Barbeiro.objects.filter(id=barbeiro_id, ativo=True).first()
+        if barbeiro:
+            return "barbeiro", barbeiro
+    except (ValueError, TypeError):
+        pass
+
+    return None, None
 
 def admin_apenas(view_func):
     @wraps(view_func)
@@ -86,16 +166,7 @@ def _intervalos_colidem(inicio_a, fim_a, inicio_b, fim_b):
     return inicio_a < fim_b and fim_a > inicio_b
 
 
-def verificar_horario_disponivel(data_obj, horario_obj, duracao_minutos=30):
-    """
-    Valida se (data_obj, horario_obj) está liberado considerando:
-    - Data passada / feriado / horário já passado
-    - Faixa de dias e horários de HorariodeFuncionamento
-    - Intervalo dinâmico de almoço (almoco_inicio .. almoco_fim)
-    - Registros de BloqueioHorario (data_inicio .. data_fim e faixa de horário)
-    - Conflito de intervalo [inicio, fim] com Agendamento não cancelado
-    Retorna (True, None) ou (False, mensagem_erro).
-    """
+def verificar_horario_disponivel(data_obj, horario_obj, duracao_minutos=30, barbeiro_id=None):
     hoje = timezone.localdate()
     if data_obj < hoje:
         return False, "Não é possível agendar para uma data passada."
@@ -122,57 +193,52 @@ def verificar_horario_disponivel(data_obj, horario_obj, duracao_minutos=30):
     fim_slot_dt = datetime.datetime.combine(data_obj, horario_obj) + timedelta(
         minutes=duracao_minutos
     )
-    # Se ultrapassar meia-noite ou sair do expediente
     if fim_slot_dt.date() != data_obj:
         return False, "Horário fora do expediente de funcionamento."
 
     fim_slot = fim_slot_dt.time()
-
     if horario_obj < funcionamento.horario_inicio or fim_slot > funcionamento.horario_fim:
         return False, "Horário fora do expediente de funcionamento."
 
-    # Intervalo de almoço dinâmico
     if funcionamento.almoco_inicio and funcionamento.almoco_fim:
         if _intervalos_colidem(
             horario_obj, fim_slot, funcionamento.almoco_inicio, funcionamento.almoco_fim
         ):
             return False, "Horário indisponível devido ao intervalo de almoço."
 
-    # Bloqueios pontuais / períodos em BloqueioHorario
     bloqueios = BloqueioHorario.objects.filter(
         data_inicio__lte=data_obj,
         data_fim__gte=data_obj,
     )
     for bloqueio in bloqueios:
-        # Se horário inicial e final não forem informados, bloqueia o dia inteiro
         if not bloqueio.horario_inicio or not bloqueio.horario_fim:
             motivo_txt = f" ({bloqueio.motivo})" if bloqueio.motivo else ""
             return False, f"Horário bloqueado{motivo_txt}."
-
         if _intervalos_colidem(
             horario_obj, fim_slot, bloqueio.horario_inicio, bloqueio.horario_fim
         ):
             motivo_txt = f" ({bloqueio.motivo})" if bloqueio.motivo else ""
             return False, f"Horário bloqueado{motivo_txt}."
 
-    # Conflito de intervalo [inicio, fim] com agendamentos ativos existentes
+    # Conflito de intervalo [inicio, fim] filtrado pelo barbeiro (se informado)
     agendamentos_dia = (
         Agendamento.objects.filter(data=data_obj)
         .exclude(status="cancelado")
         .select_related("servico")
     )
+    if barbeiro_id:
+        agendamentos_dia = agendamentos_dia.filter(barbeiro_id=barbeiro_id)
+
     for ag in agendamentos_dia:
         duracao_ag = ag.servico.duracao_minutos or 30
         fim_ag = (
             datetime.datetime.combine(data_obj, ag.horario)
             + timedelta(minutes=duracao_ag)
         ).time()
-
         if _intervalos_colidem(horario_obj, fim_slot, ag.horario, fim_ag):
             return False, "Este horário entra em conflito com outro agendamento."
 
     return True, None
-
 @login_required
 def inicio(request):
     if request.user.is_staff or request.user.is_superuser:
@@ -306,32 +372,40 @@ def registro(request):
 @login_required
 def agendamento(request, servico_id):
     # Impedir que administradores acessem o fluxo de agendamento de clientes
-    if request.user.is_staff:
+    if request.user.is_staff or request.user.is_superuser:
         messages.error(
             request,
             "Administradores não podem realizar agendamentos por esta página."
         )
         return redirect("painel_admin")
 
+    # Impedir que barbeiros acessem o fluxo de agendamento de clientes
+    if _eh_barbeiro_ativo(request.user):
+        messages.info(
+            request,
+            "Você está conectado como barbeiro. Acesse sua área profissional."
+        )
+        return redirect("painel_barbeiro")
+
     servico = get_object_or_404(Servico, id=servico_id)
     data = request.GET.get("data", "")
     agora = timezone.localtime()
     data_atual = agora.date().strftime("%Y-%m-%d")
+    barbeiros = Barbeiro.objects.filter(ativo=True)
 
     if request.method == "POST":
         data = request.POST.get("data")
         horario = request.POST.get("horario")
+        barbeiro_id = request.POST.get("barbeiro") or request.POST.get("barbeiro_id")
 
         # Validar os dados recebidos.
         try:
             data_convertida = datetime.datetime.strptime(
                 data, "%Y-%m-%d"
             ).date()
-
             horario_convertido = datetime.datetime.strptime(
                 horario, "%H:%M"
             ).time()
-
         except (ValueError, TypeError):
             messages.error(
                 request,
@@ -339,50 +413,7 @@ def agendamento(request, servico_id):
             )
             return redirect("agendamento", servico_id=servico_id)
 
-        # Impedir agendamentos em datas passadas.
-        hoje = timezone.localdate()
-
-        if data_convertida < hoje:
-            messages.error(
-                request,
-                "Não é possível agendar para uma data passada."
-            )
-            return redirect("agendamento", servico_id=servico_id)
-
-        # Impedir agendamentos em horários que já passaram.
-        data_horario = datetime.datetime.combine(
-            data_convertida,
-            horario_convertido
-        )
-
-        data_horario = timezone.make_aware(
-            data_horario,
-            timezone.get_current_timezone()
-        )
-
-        if data_horario <= timezone.localtime():
-            messages.error(
-                request,
-                "Não é possível agendar para um horário que já passou."
-            )
-            return redirect("agendamento", servico_id=servico_id)
-
-        # Verificar se o horário já está ocupado.
-        horario_ocupado = Agendamento.objects.filter(
-            data=data_convertida,
-            horario=horario_convertido
-        ).exclude(
-            status="cancelado"
-        ).exists()
-
-        if horario_ocupado:
-            messages.error(
-                request,
-                "Este horário já está agendado."
-            )
-            return redirect("agendamento", servico_id=servico_id)
-
-        # Buscar o cadastro do cliente de forma segura.
+        # Buscar o cliente de forma segura.
         cliente = Cliente.objects.filter(usuario=request.user).first()
         if not cliente:
             messages.error(
@@ -392,12 +423,24 @@ def agendamento(request, servico_id):
             return redirect("inicio")
 
         # Buscar o barbeiro responsável.
-     
+        barbeiro = _obter_barbeiro_selecionado(barbeiro_id)
 
-        # Criar o agendamento.
+        # Validar disponibilidade considerando data, hora, duração, bloqueios e barbeiro.
+        disponivel, mensagem_erro = verificar_horario_disponivel(
+            data_convertida,
+            horario_convertido,
+            duracao_minutos=servico.duracao_minutos or 30,
+            barbeiro_id=barbeiro.id if barbeiro else None,
+        )
+        if not disponivel:
+            messages.error(request, mensagem_erro)
+            return redirect("agendamento", servico_id=servico_id)
+
+        # Criar o agendamento já vinculado ao barbeiro.
         Agendamento.objects.create(
             cliente=cliente,
             servico=servico,
+            barbeiro=barbeiro,
             data=data_convertida,
             horario=horario_convertido,
         )
@@ -406,7 +449,6 @@ def agendamento(request, servico_id):
             request,
             "Agendamento feito com sucesso!"
         )
-
         return redirect("usuario_historico")
 
     return render(
@@ -416,23 +458,171 @@ def agendamento(request, servico_id):
             "servico": servico,
             "data": data,
             "data_atual": data_atual,
+            "barbeiros": barbeiros,
+            "nome_profissional_padrao": _nome_profissional_padrao(),
         }
     )
+@login_required
+@barbeiro_apenas
+def barbeiro_confirmar(request):
+    barbeiro = Barbeiro.objects.filter(usuario=request.user, ativo=True).first()
+
+    if request.method == "POST":
+        agendamento_id = request.POST.get("agendamento_id")
+        acao = request.POST.get("acao")
+        agendamento = get_object_or_404(
+            Agendamento,
+            id=agendamento_id,
+            barbeiro=barbeiro,
+        )
+
+        if agendamento.status != "solicitado":
+            messages.error(
+                request,
+                "Este agendamento não está mais aguardando confirmação.",
+            )
+            return redirect("barbeiro_confirmar")
+
+        if acao == "confirmar":
+            agendamento.status = "confirmado"
+            agendamento.save(update_fields=["status"])
+            messages.success(request, "Agendamento confirmado com sucesso!")
+        elif acao == "cancelar":
+            agendamento.status = "cancelado"
+            agendamento.save(update_fields=["status"])
+            messages.success(request, "Agendamento cancelado com sucesso!")
+        else:
+            messages.error(request, "Ação inválida.")
+
+        return redirect("barbeiro_confirmar")
+
+    agendamentos = (
+        Agendamento.objects.filter(barbeiro=barbeiro, status="solicitado")
+        .select_related("cliente__usuario", "servico", "barbeiro")
+        .order_by("data", "horario")
+    )
+    return render(
+        request,
+        "barber_grid/barbeiro_confirmar.html",
+        {"agendamentos": agendamentos},
+    )
+
+
+@login_required
+@login_required
+@barbeiro_apenas
+def barbeiro_atualizar_status_agendamento(request, agendamento_id):
+    barbeiro = Barbeiro.objects.filter(usuario=request.user, ativo=True).first()
+    if request.method == "POST":
+        agendamento = get_object_or_404(
+            Agendamento,
+            id=agendamento_id,
+            barbeiro=barbeiro,
+        )
+        novo_status = request.POST.get("status")
+        status_permitidos = {"confirmado", "cancelado", "concluido", "nao_compareceu"}
+        if novo_status not in status_permitidos:
+            messages.error(request, "Status inválido.")
+            return redirect("painel_barbeiro")
+
+        agendamento.status = novo_status
+        agendamento.save(update_fields=["status"])
+        messages.success(
+            request,
+            f"Status atualizado para '{agendamento.get_status_display()}'.",
+        )
+        return redirect(
+            f"{reverse('painel_barbeiro')}?data={agendamento.data.strftime('%Y-%m-%d')}"
+        )
+    return redirect("painel_barbeiro")
+
+def _eh_barbeiro_ativo(user):
+    if not user or not user.is_authenticated:
+        return False
+    return Barbeiro.objects.filter(usuario=user, ativo=True).exists()
+
+
+def _pode_gerenciar_servicos(user):
+    if not user or not user.is_authenticated:
+        return False
+    return bool(user.is_staff or user.is_superuser or _eh_barbeiro_ativo(user))
+
+
+def _template_base_gestao(user):
+    if _eh_barbeiro_ativo(user) and not (user.is_staff or user.is_superuser):
+        return "barber_grid/base_barbeiro.html"
+    return "barber_grid/base_admin.html"
+
+@login_required
+@barbeiro_apenas
+def barbeiro_atualizar_status_agendamento(request, agendamento_id):
+    barbeiro = Barbeiro.objects.filter(usuario=request.user, ativo=True).first()
+    if request.method == "POST":
+        agendamento = get_object_or_404(
+            Agendamento,
+            id=agendamento_id,
+            barbeiro=barbeiro,
+        )
+        novo_status = request.POST.get("status")
+        status_permitidos = {"confirmado", "cancelado", "concluido", "nao_compareceu"}
+        if novo_status not in status_permitidos:
+            messages.error(request, "Status inválido.")
+            return redirect("painel_barbeiro")
+
+        agendamento.status = novo_status
+        agendamento.save(update_fields=["status"])
+        messages.success(
+            request,
+            f"Status atualizado para '{agendamento.get_status_display()}'.",
+        )
+    return redirect("painel_barbeiro")
 
 def _obter_barbeiro_padrao():
     return Barbeiro.objects.filter(ativo=True).order_by("id").first()
 
-@property
-def nome_barbeiro_exibicao(self):
-    if self.barbeiro:
-        if getattr(self.barbeiro, "nome", None):
-            return self.barbeiro.nome.strip()
-        usuario = getattr(self.barbeiro, "usuario", None)
-        if usuario:
-            nome_user = (usuario.get_full_name() or usuario.first_name or usuario.username or "").strip()
-            if nome_user:
-                return nome_user
-    return "Profissional"
+
+def _redirecionar_se_barbeiro(request):
+    if _eh_barbeiro_ativo(request.user) and not (
+        request.user.is_staff or request.user.is_superuser
+    ):
+        return redirect("painel_barbeiro")
+    return None
+
+
+@login_required
+@barbeiro_apenas
+def painel_barbeiro(request):
+    barbeiro = Barbeiro.objects.filter(usuario=request.user, ativo=True).first()
+    data_selecionada = request.GET.get("data", "")
+    status_selecionado = request.GET.get("status", "")
+
+    try:
+        data_agenda = (
+            datetime.datetime.strptime(data_selecionada, "%Y-%m-%d").date()
+            if data_selecionada
+            else timezone.localdate()
+        )
+    except ValueError:
+        data_agenda = timezone.localdate()
+
+    agendamentos = (
+        Agendamento.objects.filter(barbeiro=barbeiro, data=data_agenda)
+        .select_related("cliente__usuario", "servico", "barbeiro")
+        .order_by("horario")
+    )
+    if status_selecionado:
+        agendamentos = agendamentos.filter(status=status_selecionado)
+
+    return render(
+        request,
+        "barber_grid/painel_barbeiro.html",
+        {
+            "barbeiro": barbeiro,
+            "agendamentos": agendamentos,
+            "data_agenda": data_agenda.strftime("%Y-%m-%d"),
+            "status_selecionado": status_selecionado,
+        },
+    )
 
 def _obter_barbeiro_selecionado(barbeiro_id=None):
     if barbeiro_id:
@@ -1119,12 +1309,14 @@ def alterar_senha_admin(request):
     )
 
 
-@staff_member_required
+@login_required
 def lista_servicos(request):
+    if not _pode_gerenciar_servicos(request.user):
+        messages.error(request, "Acesso restrito a profissionais e administradores.")
+        return redirect(_destino_apos_login(request.user))
+
     servicos = Servico.objects.all()
-
     ativo = request.GET.get("ativo")
-
     if ativo == "true":
         servicos = servicos.filter(ativo=True)
     elif ativo == "false":
@@ -1133,50 +1325,62 @@ def lista_servicos(request):
     return render(
         request,
         "barber_grid/servicos.html",
-        {"servicos": servicos}
+        {
+            "servicos": servicos,
+            "template_base": _template_base_gestao(request.user),
+        },
     )
 
-
-@staff_member_required
+@login_required
 def servico(request):
+    if not _pode_gerenciar_servicos(request.user):
+        messages.error(request, "Acesso restrito a profissionais e administradores.")
+        return redirect(_destino_apos_login(request.user))
+
+    template_base = _template_base_gestao(request.user)
+
     if request.method == "POST":
         nome_servico = (request.POST.get("nome_servico") or "").strip()
         preco = request.POST.get("preco")
         duracao_minutos = request.POST.get("duracao_minutos")
         imagem = request.FILES.get("imagem")
-        ativo = True 
-    #request.POST.get("ativo") == "on"
 
         if not nome_servico or not preco or not duracao_minutos:
             messages.error(request, "Preencha todos os campos obrigatórios.")
-            return render(request, "barber_grid/novo_servico.html")
+            return render(
+                request,
+                "barber_grid/novo_servico.html",
+                {"template_base": template_base},
+            )
 
         try:
-            from decimal import Decimal
-
-            preco = Decimal(preco)
-            duracao_minutos = int(duracao_minutos)
-
-            if preco < 0 or duracao_minutos <= 0:
+            preco_convertido = Decimal(str(preco).replace(",", "."))
+            duracao_convertida = int(duracao_minutos)
+            if preco_convertido < 0 or duracao_convertida <= 0:
                 raise ValueError
-
-        except (ValueError, TypeError, ArithmeticError):
+        except (ValueError, TypeError, InvalidOperation):
             messages.error(request, "Informe um preço e uma duração válidos.")
-            return render(request, "barber_grid/novo_servico.html")
+            return render(
+                request,
+                "barber_grid/novo_servico.html",
+                {"template_base": template_base},
+            )
 
         Servico.objects.create(
             nome_servico=nome_servico,
-            preco=preco,
-            duracao_minutos=duracao_minutos,
+            preco=preco_convertido,
+            duracao_minutos=duracao_convertida,
             imagem=imagem,
-            ativo=True
+            ativo=True,
         )
-
         messages.success(request, "Serviço adicionado com sucesso!")
         return redirect("servico")
 
-    return render(request, "barber_grid/novo_servico.html")
-
+    return render(
+        request,
+        "barber_grid/novo_servico.html",
+        {"template_base": template_base},
+    )
 
 def enviar_email_redefinicao(email_usuario, link_redefinicao):
     remetente = os.getenv("DEFAULT_FROM_EMAIL") or os.getenv("EMAIL_USER") or "webmaster@localhost"
@@ -1236,9 +1440,13 @@ def is_staff_user(user):
     return user.is_authenticated and user.is_staff
 
 @login_required
-@staff_member_required
 def editar_servico(request, servico_id):
-    servico = get_object_or_404(Servico, id=servico_id)
+    if not _pode_gerenciar_servicos(request.user):
+        messages.error(request, "Acesso restrito a profissionais e administradores.")
+        return redirect(_destino_apos_login(request.user))
+
+    servico_obj = get_object_or_404(Servico, id=servico_id)
+    template_base = _template_base_gestao(request.user)
 
     if request.method == "POST":
         nome_servico = (request.POST.get("nome_servico") or "").strip()
@@ -1247,7 +1455,11 @@ def editar_servico(request, servico_id):
 
         if not nome_servico or not duracao_raw or not preco_raw:
             messages.error(request, "Preencha todos os campos obrigatórios.")
-            return render(request, "barber_grid/editar_servico.html", {"servico": servico})
+            return render(
+                request,
+                "barber_grid/editar_servico.html",
+                {"servico": servico_obj, "template_base": template_base},
+            )
 
         try:
             duracao_minutos = int(duracao_raw)
@@ -1256,28 +1468,38 @@ def editar_servico(request, servico_id):
                 raise ValueError("Valores inválidos")
         except (ValueError, TypeError, InvalidOperation):
             messages.error(request, "Informe um preço e uma duração válidos.")
-            return render(request, "barber_grid/editar_servico.html", {"servico": servico})
+            return render(
+                request,
+                "barber_grid/editar_servico.html",
+                {"servico": servico_obj, "template_base": template_base},
+            )
 
-        servico.nome_servico = nome_servico
-        servico.duracao_minutos = duracao_minutos
-        servico.preco = preco
-
+        servico_obj.nome_servico = nome_servico
+        servico_obj.duracao_minutos = duracao_minutos
+        servico_obj.preco = preco
         if request.FILES.get("imagem"):
-            servico.imagem = request.FILES["imagem"]
-
-        servico.save()
+            servico_obj.imagem = request.FILES["imagem"]
+        servico_obj.save()
         messages.success(request, "Serviço atualizado com sucesso!")
-        return redirect("servicos")
+        return redirect("servico")
 
-    return render(request, "barber_grid/editar_servico.html", {"servico": servico})
+    return render(
+        request,
+        "barber_grid/editar_servico.html",
+        {"servico": servico_obj, "template_base": template_base},
+    )
 
 @login_required
-@user_passes_test(is_staff_user)
 def excluir_servico(request, servico_id):
-    servico = get_object_or_404(Servico, id=servico_id)
+    if not _pode_gerenciar_servicos(request.user):
+        messages.error(request, "Acesso restrito a profissionais e administradores.")
+        return redirect(_destino_apos_login(request.user))
+
+    servico_obj = get_object_or_404(Servico, id=servico_id)
     if request.method == "POST":
-        servico.delete()
-    return redirect("servicos")
+        servico_obj.delete()
+        messages.success(request, "Serviço excluído com sucesso!")
+    return redirect("servico")
 
 @login_required
 def admin_atualizar_status_agendamento(request, agendamento_id):

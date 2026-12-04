@@ -30,11 +30,7 @@
 
             <div class="list-group-item">
                 <strong>Barbeiro:</strong>
-                {% if agendamento.barbeiro %}
-                    {{ agendamento.barbeiro.first_name|default:agendamento.barbeiro.username }}
-                {% else %}
-                    Felipe
-                {% endif %}
+               Barbeiro {{ proxima_reserva.nome_barbeiro_exibicao }}
             </div>
 
             <div class="list-group-item">

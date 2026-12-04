@@ -1,13 +1,157 @@
-{% extends 'barber_grid/base.html' %}
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Área do Barbeiro | {{ negocio.nome|default:'Barber Grid' }}{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link
+        rel="icon"
+        href="{% if negocio and negocio.icone %}{{ negocio.icone.url }}{% else %}{% static 'img/favicon.ico' %}{% endif %}"
+    >
+    <link rel="stylesheet" href="{% static 'css/estilo.css' %}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="d-flex flex-column min-vh-100">
 
-{% block navbar %}
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+<nav data-bs-theme="dark" class="navbar navbar-expand-lg border-bottom">
     <div class="container">
-        <a class="navbar-brand" href="{% url 'painel_barbeiro' %}">Barber Grid · Profissional</a>
-        <div class="navbar-nav ms-auto">
-            <a class="nav-link" href="{% url 'painel_barbeiro' %}">Minha Agenda</a>
-            <a class="nav-link" href="{% url 'logout' %}">Sair</a>
+        <a class="navbar-brand d-flex align-items-center" href="{% url 'painel_barbeiro' %}">
+            <img
+                height="32"
+                class="me-2"
+                src="{% if negocio and negocio.logo %}{{ negocio.logo.url }}{% else %}{% static 'img/logo_tema_escuro.png' %}{% endif %}"
+                alt="{{ negocio.nome|default:'Barber Grid' }}"
+            >
+            <span class="fw-semibold fs-5 mb-0">{{ negocio.nome|default:'Barber Grid' }}</span>
+            <span class="badge text-bg-secondary ms-2">Profissional</span>
+        </a>
+
+        <button
+            class="navbar-toggler"
+            type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#menuBarbeiro"
+            aria-controls="menuBarbeiro"
+            aria-expanded="false"
+            aria-label="Abrir menu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="menuBarbeiro">
+            <div class="me-auto navbar-nav">
+                <a
+                    class="nav-link {% if request.resolver_match.url_name == 'painel_barbeiro' %}active{% endif %}"
+                    href="{% url 'painel_barbeiro' %}">
+                    <i class="bi bi-calendar3 me-1"></i>
+                    Minha Agenda
+                </a>
+                <a
+                    class="nav-link {% if request.resolver_match.url_name == 'barbeiro_confirmar' %}active{% endif %}"
+                    href="{% url 'barbeiro_confirmar' %}">
+                    <i class="bi bi-clock-history me-1"></i>
+                    A confirmar
+                </a>
+                <a
+                    class="nav-link {% if request.resolver_match.url_name == 'servico' or request.resolver_match.url_name == 'novo_servico' or request.resolver_match.url_name == 'editar_servico' %}active{% endif %}"
+                    href="{% url 'servico' %}">
+                    <i class="bi bi-scissors me-1"></i>
+                    Serviços
+                </a>
+            </div>
+
+            <div class="navbar-nav">
+                <div class="dropdown">
+                    <button
+                        class="nav-link dropdown-toggle d-flex align-items-center gap-2"
+                        type="button"
+                        data-bs-toggle="dropdown"
+                        aria-expanded="false">
+                        <i class="bi bi-person-circle" style="font-size: 24px;"></i>
+                        {{ request.user.first_name|default:request.user.username }}
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li>
+                            <a class="dropdown-item" href="{% url 'alterar_senha' %}">
+                                <i class="bi bi-key me-2"></i>
+                                Alterar senha
+                            </a>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <button
+                                type="button"
+                                class="dropdown-item text-danger"
+                                data-bs-toggle="modal"
+                                data-bs-target="#modalLogout">
+                                <i class="bi bi-box-arrow-right me-2"></i>
+                                Sair da conta
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+            </div>
         </div>
     </div>
 </nav>
-{% endblock %}
+
+<main class="flex-grow-1">
+    {% if messages %}
+        <div class="container mt-3">
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    {% block content %}
+    {% endblock %}
+</main>
+
+<footer class="border-top py-3 mt-5" data-bs-theme="dark">
+    <div class="container d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 small text-secondary">
+        <span>{{ negocio.nome|default:"Barber Grid" }} — Área do Profissional</span>
+        <a href="https://alvarogit-ops.github.io/manual-sistema-de-barbearia/"
+           target="_blank"
+           rel="noopener noreferrer"
+           class="link-light text-decoration-none d-inline-flex align-items-center gap-1">
+            <i class="bi bi-book"></i>
+            Instruções para usar o site
+        </a>
+    </div>
+</footer>
+
+<div class="modal fade" id="modalLogout" tabindex="-1" aria-labelledby="modalLogoutLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalLogoutLabel">Confirmar saída</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body">
+                Tem certeza de que deseja sair da sua conta?
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <form method="POST" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-box-arrow-right me-1"></i>
+                        Sair da conta
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

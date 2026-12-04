@@ -102,10 +102,8 @@ Início | {{ negocio.nome|default:'Barber Grid' }}
                             </div>
 
                             <small class="text-secondary">
-                                {% if proxima_reserva.barbeiro %}
-                                    Barbeiro {{ proxima_reserva.barbeiro.first_name|default:proxima_reserva.barbeiro.username }}
-                                {% endif %}
-                            </small>
+    Barbeiro {{ proxima_reserva.nome_barbeiro_exibicao }}
+</small>
 
                         </div>
 

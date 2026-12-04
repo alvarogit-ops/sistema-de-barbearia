@@ -158,4 +158,12 @@ path('servicos/', views.pagina_servicos, name='servicos'),
 path("painel/horarios-bloqueios/", views.gerenciar_horarios_bloqueios, name="gerenciar_horarios_bloqueios"),
     path("painel/bloqueios/<int:bloqueio_id>/excluir/", views.excluir_bloqueio, name="excluir_bloqueio"),
     path("painel/barbeiros/", views.cadastrar_barbeiro, name="cadastrar_barbeiro"),
+    path("painel/barbeiro/", views.painel_barbeiro, name="painel_barbeiro"),
+    path("painel/barbeiro/", views.painel_barbeiro, name="painel_barbeiro"),
+    path("painel/barbeiro/a-confirmar/", views.barbeiro_confirmar, name="barbeiro_confirmar"),
+    path(
+        "painel/barbeiro/agendamento/<int:agendamento_id>/status/",
+        views.barbeiro_atualizar_status_agendamento,
+        name="barbeiro_atualizar_status_agendamento",
+    ),
 ]

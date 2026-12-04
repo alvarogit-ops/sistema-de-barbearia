@@ -131,14 +131,25 @@ class Agendamento(models.Model):
     blank=True,
     related_name="agendamentos",
 )
+    @property
+    def nome_barbeiro_exibicao(self):
+        if self.barbeiro:
+            if getattr(self.barbeiro, "nome", None):
+                return self.barbeiro.nome.strip()
+            usuario = getattr(self.barbeiro, "usuario", None)
+            if usuario:
+                nome_user = (usuario.get_full_name() or usuario.first_name or usuario.username or "").strip()
+                if nome_user:
+                    return nome_user
+        return "Profissional"
 
     class Meta:
         constraints = [
             models.UniqueConstraint(
-                fields=["data", "horario"],
-                condition=~models.Q(status="cancelado"),
-                name="unico_agendamento_ativo"
-            )
+    fields=["barbeiro", "data", "horario"],
+    condition=~models.Q(status="cancelado"),
+    name="unico_agendamento_ativo"
+)
         ]
 
 

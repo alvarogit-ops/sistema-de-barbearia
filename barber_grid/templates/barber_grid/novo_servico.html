@@ -1,4 +1,4 @@
-{% extends 'barber_grid/base_admin.html' %}
+{% extends template_base|default:'barber_grid/base_admin.html' %}
 
 {% block title %}Novo Serviço | {{ negocio.nome|default:'Barber Grid' }}{% endblock %}
 
