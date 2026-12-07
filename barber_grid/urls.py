@@ -16,7 +16,12 @@ urlpatterns = [
         name='agendamento'
     ),
 
-    path(
+path(
+        "painel/agendamentos/<int:agendamento_id>/status/",
+        views.admin_atualizar_status_agendamento,
+        name="admin_atualizar_status_agendamento",
+    ),    
+path(
         'pagina_servicos',
         views.pagina_servicos,
         name="pagina_servicos"
