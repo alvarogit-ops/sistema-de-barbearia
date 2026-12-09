@@ -43,6 +43,7 @@ from django.core.exceptions import PermissionDenied
 from django.shortcuts import get_object_or_404, redirect, render
 from django.contrib.auth import get_user_model
 from functools import wraps
+from django.conf import settings
 
 from barber_grid.utils_verificacao import (
     gerar_e_salvar_codigo_sessao,
@@ -53,7 +54,8 @@ User = get_user_model()
 from django.contrib.auth import get_user_model
 
 User = get_user_model()
-
+from django.contrib.auth.hashers import make_password
+from django.core.mail import send_mail
 
 def _listar_profissionais_agendamento():
     """Retorna opções de profissionais (barbeiros ativos e admins) para o agendamento."""

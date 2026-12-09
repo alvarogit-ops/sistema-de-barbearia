@@ -15,7 +15,7 @@ urlpatterns = [
         views.agendamento,
         name='agendamento'
     ),
-
+path('verificar-email/', views.verificar_email, name='verificar_email'),
 path(
         "painel/agendamentos/<int:agendamento_id>/status/",
         views.admin_atualizar_status_agendamento,
