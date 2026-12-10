@@ -158,3 +158,7 @@ STATIC_ROOT = os.getenv("STATIC_ROOT", BASE_DIR / "staticfiles")
 MEDIA_URL = "media/"
 MEDIA_ROOT = os.getenv("MEDIA_ROOT", BASE_DIR / "media")
 
+CSRF_TRUSTED_ORIGINS = [
+    "http://barbergrid.chilecentral.cloudapp.azure.com",
+    "https://barbergrid.chilecentral.cloudapp.azure.com",
+]
