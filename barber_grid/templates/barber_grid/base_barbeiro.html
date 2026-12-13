@@ -27,8 +27,18 @@
                 src="{% if negocio and negocio.logo %}{{ negocio.logo.url }}{% else %}{% static 'img/logo_tema_escuro.png' %}{% endif %}"
                 alt="{{ negocio.nome|default:'Barber Grid' }}"
             >
-            <span class="fw-semibold fs-5 mb-0">{{ negocio.nome|default:'Barber Grid' }}</span>
-            <span class="badge text-bg-secondary ms-2">Profissional</span>
+            {% if negocio and negocio.imagem_titulo %}
+    <img
+        src="{{ negocio.imagem_titulo.url }}"
+        alt="{{ negocio.nome|default:'Barber Grid' }}"
+        class="d-inline-block align-middle"
+        style="height: 32px; width: auto; object-fit: contain; background: transparent;"
+    >
+{% elif negocio and negocio.nome %}
+    <span class="fw-semibold fs-5 mb-0">{{ negocio.nome }}</span>
+{% else %}
+    <span class="fw-semibold fs-5 mb-0">Barber Grid</span>
+{% endif %} 
         </a>
 
         <button
