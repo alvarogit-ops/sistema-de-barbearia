@@ -296,7 +296,7 @@ def inicio(request):
         "barber_grid/inicio.html",
         {"proxima_reserva": proxima_reserva}
     )
-@login_required
+
 def pagina_servicos(request):
     servicos = Servico.objects.filter(ativo=True)
     context = {
