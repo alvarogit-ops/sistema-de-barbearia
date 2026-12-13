@@ -467,7 +467,7 @@ def verificar_email(request):
 
     return render(request, "barber_grid/verificar_email.html", {"email": email})
 
-@login_required
+
 def agendamento(request, servico_id):
     # Impedir que administradores acessem o fluxo de agendamento de clientes
     if request.user.is_staff or request.user.is_superuser:
