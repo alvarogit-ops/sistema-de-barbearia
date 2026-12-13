@@ -36,9 +36,26 @@
     <title>Entrar | {{ negocio.nome|default:'Barber Grid' }}</title>
 </head>
 
-<body class="bg-body text-body">
+<body class="bg-body text-body d-flex flex-column min-vh-100">
 
-    <main class="login-page">
+    <header class="border-bottom border-secondary-subtle py-2">
+        <div class="container d-flex justify-content-between align-items-center small">
+            <a href="{% url 'inicio' %}" class="text-decoration-none fw-semibold text-body-secondary">
+                {{ negocio.nome|default:'Barber Grid' }}
+            </a>
+            <a
+                href="https://alvarogit-ops.github.io/manual-sistema-de-barbearia/"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-decoration-none fw-semibold d-inline-flex align-items-center gap-1"
+            >
+                <i class="bi bi-question-circle"></i>
+                Manual
+            </a>
+        </div>
+    </header>
+
+    <main class="login-page flex-grow-1">
 
         <div class="login-container">
 
@@ -67,9 +84,16 @@
 
             <div class="login-card">
 
-                <div class="login-header">
+                <div class="login-header mb-3">
                     <h2>Bem-vindo</h2>
-                    <p>Entre na sua conta para continuar.</p>
+                    <p class="mb-2">Entre na sua conta para continuar.</p>
+
+                    <div class="p-2 rounded border border-secondary-subtle bg-body-tertiary text-center">
+                        <span class="small text-secondary">Ainda não possui uma conta?</span>
+                        <a href="{% url 'registro' %}" class="fw-semibold text-decoration-none ms-1">
+                            <i class="bi bi-person-plus me-1"></i>Criar uma conta
+                        </a>
+                    </div>
                 </div>
 
                 {% for message in messages %}
@@ -107,9 +131,14 @@
                     </div>
 
                     <div class="mb-4">
-                        <label for="senha" class="form-label">
-                            Senha
-                        </label>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <label for="senha" class="form-label mb-1">
+                                Senha
+                            </label>
+                            <a href="{% url 'esqueci_senha' %}" class="small text-decoration-none">
+                                Esqueci minha senha
+                            </a>
+                        </div>
 
                         <div class="input-group">
                             <span class="input-group-text">
@@ -143,22 +172,10 @@
                     </button>
                 </form>
 
-                <div class="login-divider">
-                    <span>ou</span>
-                </div>
-
-                <div class="login-register">
-                    <span>Ainda não possui uma conta?</span>
-                    <a href="{% url 'registro' %}">
-                        Criar uma conta
-                    </a>
-                    <a href="{% url 'esqueci_senha' %}">Esqueci minha senha</a>
-                </div>
-
             </div>
 
             <div class="text-center mt-3">
-                <a href="https://alvarogit-ops.github.io/manual-sistema-de-barbearia/" target="_blank" class="text-decoration-none fs-6 fw-bold">
+                <a href="https://alvarogit-ops.github.io/manual-sistema-de-barbearia/" target="_blank" rel="noopener noreferrer" class="text-decoration-none fs-6 fw-bold">
                     <i class="bi bi-question-circle me-1"></i> Precisa de ajuda? Leia o Manual
                 </a>
             </div>

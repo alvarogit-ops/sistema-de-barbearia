@@ -246,8 +246,21 @@ def verificar_horario_disponivel(data_obj, horario_obj, duracao_minutos=30, barb
             return False, "Este horário entra em conflito com outro agendamento."
 
     return True, None
-@login_required
+
+def _renderizar_landing(request):
+    negocio = DadosNegocio.objects.first()  # ajuste se usar get_object_or_404 ou outro filtro
+    servicos = Servico.objects.filter(ativo=True)  # remova .filter(ativo=True) se não tiver campo 'ativo'
+
+    contexto = {
+        "negocio": negocio,
+        "servicos": servicos,
+    }
+    return render(request, "landing.html", contexto)
+
+
 def inicio(request):
+    if not request.user.is_authenticated:
+        return _renderizar_landing(request)
     if request.user.is_staff or request.user.is_superuser:
         messages.warning(request, "Essa página é exclusiva para clientes.")
         return redirect("painel_admin")  # ex: "admin:index" ou "painel_barbeiro"
@@ -303,7 +316,7 @@ def _destino_apos_login(user):
         return "painel_admin"
     if _eh_barbeiro_ativo(user):
         return "painel_barbeiro"
-    return "pagina_servicos"
+    return "inicio"
 
 
 def login(request):
