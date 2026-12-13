@@ -68,20 +68,6 @@
 
             <div class="me-auto navbar-nav align-items-lg-center">
 
-                <a
-                    class="nav-link {% if request.resolver_match.url_name == 'painel_admin' %}active{% endif %}"
-                    href="{% url 'painel_admin' %}">
-                    <i class="bi bi-calendar3 me-1"></i>
-                    Agenda
-                </a>
-
-                <a
-                    class="nav-link {% if request.resolver_match.url_name == 'admin_confirmar' %}active{% endif %}"
-                    href="{% url 'admin_confirmar' %}">
-                    <i class="bi bi-clock-history me-1"></i>
-                    A confirmar
-                </a>
-
                 <div class="nav-item dropdown">
                     <a
                         class="nav-link dropdown-toggle {% if request.resolver_match.url_name == 'servico' or request.resolver_match.url_name == 'cadastrar_barbeiro' or request.resolver_match.url_name == 'dados_negocio' or request.resolver_match.url_name == 'gerenciar_horarios_bloqueios' %}active{% endif %}"

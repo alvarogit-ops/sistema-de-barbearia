@@ -507,7 +507,6 @@ def agendamento(request, servico_id):
     data = request.GET.get("data", "")
     agora = timezone.localtime()
     data_atual = agora.date().strftime("%Y-%m-%d")
-    _garantir_barbeiro_gestor()
     barbeiros = Barbeiro.objects.filter(ativo=True)
 
     if request.method == "POST":
@@ -743,41 +742,6 @@ def painel_barbeiro(request):
         },
     )
 
-def _garantir_barbeiro_gestor():
-    gestor = (
-        User.objects.filter(is_active=True)
-        .filter(Q(is_superuser=True) | Q(is_staff=True))
-        .order_by("-is_superuser", "id")
-        .first()
-    )
-    if not gestor:
-        return None
-
-    nome_gestor = (
-        gestor.get_full_name().strip()
-        or gestor.first_name.strip()
-        or gestor.username
-        or _nome_profissional_padrao()
-    )
-
-    barbeiro = Barbeiro.objects.filter(usuario=gestor).first()
-    if barbeiro:
-        campos_atualizar = []
-        if not barbeiro.ativo:
-            barbeiro.ativo = True
-            campos_atualizar.append("ativo")
-        if not (barbeiro.nome or "").strip():
-            barbeiro.nome = nome_gestor
-            campos_atualizar.append("nome")
-        if campos_atualizar:
-            barbeiro.save(update_fields=campos_atualizar)
-        return barbeiro
-
-    return Barbeiro.objects.create(
-        usuario=gestor,
-        nome=nome_gestor,
-        ativo=True,
-    )
 
 def _obter_barbeiro_selecionado(barbeiro_id=None):
     if barbeiro_id:
