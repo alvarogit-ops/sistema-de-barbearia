@@ -90,7 +90,11 @@ def barbeiro_apenas(view_func):
     return _wrapped
 
 
-
+def _nome_profissional_padrao():
+    barbeiro = Barbeiro.objects.filter(ativo=True).order_by("id").first()
+    if barbeiro and barbeiro.nome:
+        return barbeiro.nome.strip()
+    return "Profissional"
 
 def _intervalos_colidem(inicio_a, fim_a, inicio_b, fim_b):
     return inicio_a < fim_b and fim_a > inicio_b
