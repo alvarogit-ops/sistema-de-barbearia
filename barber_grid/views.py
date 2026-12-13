@@ -61,81 +61,6 @@ from django.core.mail import send_mail
 
 
 
-def _listar_profissionais_agendamento():
-    """Retorna opções de profissionais (barbeiros ativos e admins) para o agendamento."""
-    opcoes = []
-
-    for barbeiro in Barbeiro.objects.filter(ativo=True).order_by("nome"):
-        opcoes.append({
-            "chave": f"barbeiro:{barbeiro.id}",
-            "tipo": "barbeiro",
-            "id": barbeiro.id,
-            "nome": barbeiro.nome,
-            "rotulo": f"{barbeiro.nome} (Barbeiro)",
-            "objeto": barbeiro,
-        })
-
-    admins = (
-        User.objects.filter(is_active=True)
-        .filter(models.Q(is_staff=True) | models.Q(is_superuser=True))
-        .order_by("first_name", "username")
-    )
-    for admin_user in admins:
-        # Evita duplicar caso o admin também esteja cadastrado na tabela Barbeiro
-        ja_existe_barbeiro = Barbeiro.objects.filter(usuario=admin_user, ativo=True).exists()
-        if ja_existe_barbeiro:
-            continue
-
-        nome_admin = (
-            admin_user.get_full_name().strip()
-            or admin_user.username
-        )
-        opcoes.append({
-            "chave": f"admin:{admin_user.id}",
-            "tipo": "admin",
-            "id": admin_user.id,
-            "nome": nome_admin,
-            "rotulo": f"{nome_admin} (Admin)",
-            "objeto": admin_user,
-        })
-
-    return opcoes
-
-
-def _resolver_profissional_selecionado(chave_ou_id):
-    """
-    Aceita formatos como:
-    - 'barbeiro:1' ou '1' -> retorna ('barbeiro', Barbeiro)
-    - 'admin:2' -> retorna ('admin', User)
-    """
-    if not chave_ou_id:
-        return None, None
-
-    valor = str(chave_ou_id).strip()
-    if valor.startswith("admin:"):
-        try:
-            admin_id = int(valor.split(":", 1)[1])
-            admin_user = User.objects.filter(
-                id=admin_id,
-                is_active=True,
-            ).filter(models.Q(is_staff=True) | models.Q(is_superuser=True)).first()
-            if admin_user:
-                return "admin", admin_user
-        except (ValueError, TypeError):
-            return None, None
-
-    if valor.startswith("barbeiro:"):
-        valor = valor.split(":", 1)[1]
-
-    try:
-        barbeiro_id = int(valor)
-        barbeiro = Barbeiro.objects.filter(id=barbeiro_id, ativo=True).first()
-        if barbeiro:
-            return "barbeiro", barbeiro
-    except (ValueError, TypeError):
-        pass
-
-    return None, None
 
 def admin_apenas(view_func):
     @wraps(view_func)
@@ -749,9 +674,6 @@ def _obter_barbeiro_selecionado(barbeiro_id=None):
         if barbeiro:
             return barbeiro
 
-    barbeiro_gestor = _garantir_barbeiro_gestor()
-    if barbeiro_gestor:
-        return barbeiro_gestor
 
     barbeiro = Barbeiro.objects.filter(ativo=True).order_by("id").first()
     if barbeiro:
