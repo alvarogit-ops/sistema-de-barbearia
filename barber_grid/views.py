@@ -752,13 +752,19 @@ def horarios_disponiveis(request):
 @login_required
 def confirmar_agendamento(request, servico_id):
     # Impedir que administradores agendem por esta página.
-    if request.user.is_staff:
+    if request.user.is_staff or request.user.is_superuser:
         messages.error(
             request,
             "Administradores não podem realizar agendamentos por esta página.",
         )
         return redirect("painel_admin")
 
+    if _eh_barbeiro_ativo(request.user):
+        messages.info(
+            request,
+            "Você está conectado como barbeiro. Acesse sua área profissional.",
+        )
+        return redirect("painel_barbeiro")
     servico = get_object_or_404(Servico, id=servico_id)
     barbeiro_id = request.GET.get("barbeiro_id") or request.POST.get("barbeiro_id")
     barbeiro = _obter_barbeiro_selecionado(barbeiro_id)
