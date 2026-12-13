@@ -255,7 +255,7 @@ def _renderizar_landing(request):
         "negocio": negocio,
         "servicos": servicos,
     }
-    return render(request, "landing.html", contexto)
+    return render(request, "barber_grid/landing.html", contexto)
 
 
 def inicio(request):

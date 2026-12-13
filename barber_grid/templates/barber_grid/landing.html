@@ -63,6 +63,11 @@
                         </li>
                     {% endif %}
                 </ul>
+                <li class="nav-item">
+    <a class="nav-link" href="{% url 'horarios_disponiveis' %}">
+        <i class="bi bi-clock me-1"></i>Horários
+    </a>
+</li>
             </div>
         </div>
     </nav>
@@ -218,18 +223,23 @@
         <section id="contato" class="py-5">
             <div class="container">
                 <div class="row g-4 align-items-center">
-                    <div class="col-md-6">
+                    <div class="col-md-7">
                         <h2 class="h3 fw-bold mb-2">Onde estamos</h2>
-                        <p class="text-secondary mb-3">
-                            {{ negocio.endereco|default:"Endereço da barbearia em atualização." }}
+                        <p class="mb-2 d-flex align-items-start gap-2">
+                            <i class="bi bi-geo-alt-fill text-primary mt-1"></i>
+                            <span>
+                                <strong>Endereço:</strong>
+                                {{ negocio.endereco|default:"Endereço da barbearia em atualização." }}
+                            </span>
                         </p>
                         {% if negocio.telefone %}
-                            <p class="mb-0 text-secondary">
-                                <i class="bi bi-telephone me-2 text-primary"></i>{{ negocio.telefone }}
+                            <p class="mb-0 text-secondary d-flex align-items-center gap-2">
+                                <i class="bi bi-telephone text-primary"></i>
+                                <span>{{ negocio.telefone }}</span>
                             </p>
                         {% endif %}
                     </div>
-                    <div class="col-md-6 text-md-end">
+                    <div class="col-md-5 text-md-end">
                         <a href="{% url 'pagina_servicos' %}" class="btn btn-primary px-4">
                             Ir para agendamento
                         </a>
