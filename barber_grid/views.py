@@ -430,7 +430,9 @@ def agendamento(request, servico_id):
     data = request.GET.get("data", "")
     agora = timezone.localtime()
     data_atual = agora.date().strftime("%Y-%m-%d")
-    barbeiros = Barbeiro.objects.filter(ativo=True)
+    barbeiros = Barbeiro.objects.filter(ativo=True).exclude(
+        Q(usuario__is_staff=True) | Q(usuario__is_superuser=True)
+    )
 
     if request.method == "POST":
         data = request.POST.get("data")
@@ -667,13 +669,16 @@ def painel_barbeiro(request):
 
 
 def _obter_barbeiro_selecionado(barbeiro_id=None):
+    barbeiros_validos = Barbeiro.objects.filter(ativo=True).exclude(
+        Q(usuario__is_staff=True) | Q(usuario__is_superuser=True)
+    )
+
     if barbeiro_id:
-        barbeiro = Barbeiro.objects.filter(id=barbeiro_id, ativo=True).first()
+        barbeiro = barbeiros_validos.filter(id=barbeiro_id).first()
         if barbeiro:
             return barbeiro
 
-
-    barbeiro = Barbeiro.objects.filter(ativo=True).order_by("id").first()
+    barbeiro = barbeiros_validos.order_by("id").first()
     if barbeiro:
         return barbeiro
 
