@@ -90,13 +90,7 @@ def barbeiro_apenas(view_func):
     return _wrapped
 
 
-def _nome_profissional_padrao():
-    superuser = User.objects.filter(is_superuser=True).order_by("id").first()
-    if superuser:
-        nome_super = (superuser.get_full_name() or superuser.first_name or superuser.username).strip()
-        if nome_super:
-            return nome_super
-    return "Profissional"
+
 
 def _intervalos_colidem(inicio_a, fim_a, inicio_b, fim_b):
     return inicio_a < fim_b and fim_a > inicio_b
