@@ -44,6 +44,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.contrib.auth import get_user_model
 from functools import wraps
 from django.conf import settings
+from django.utils.http import url_has_allowed_host_and_scheme
 
 from barber_grid.utils_verificacao import (
     gerar_e_salvar_codigo_sessao,
@@ -320,7 +321,15 @@ def _destino_apos_login(user):
 
 
 def login(request):
+    proximo_url = (request.POST.get("next") or request.GET.get("next") or "").strip()
+
     if request.user.is_authenticated:
+        if proximo_url and url_has_allowed_host_and_scheme(
+            url=proximo_url,
+            allowed_hosts={request.get_host()},
+            require_https=request.is_secure(),
+        ):
+            return redirect(proximo_url)
         return redirect(_destino_apos_login(request.user))
 
     if request.method == "POST":
@@ -337,11 +346,17 @@ def login(request):
 
         if user is not None:
             auth_login(request, user)
+            if proximo_url and url_has_allowed_host_and_scheme(
+                url=proximo_url,
+                allowed_hosts={request.get_host()},
+                require_https=request.is_secure(),
+            ):
+                return redirect(proximo_url)
             return redirect(_destino_apos_login(user))
 
         messages.error(request, "Usuário / senha inválidos")
 
-    return render(request, "barber_grid/login.html")
+    return render(request, "barber_grid/login.html", {"next": proximo_url})
 
 def _enviar_email_codigo(nome: str, email: str, codigo: str, reenvio: bool = False):
     assunto = (

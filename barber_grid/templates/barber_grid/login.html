@@ -105,7 +105,7 @@
                     {% endif %}
                 {% endfor %}
 
-                <form method="POST" action="#">
+                <form method="POST" action="">
                     {% csrf_token %}
 
                     <div class="mb-3">
@@ -165,7 +165,9 @@
                             </button>
                         </div>
                     </div>
-
+                    {% if next %}
+                        <input type="hidden" name="next" value="{{ next }}">
+                    {% endif %}
                     <button type="submit" class="btn btn-primary w-100 login-button">
                         <i class="bi bi-box-arrow-in-right me-2"></i>
                         Entrar
