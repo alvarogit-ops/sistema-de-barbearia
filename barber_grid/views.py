@@ -6,6 +6,7 @@ from django.shortcuts import redirect
 from django.contrib import messages
 from django.utils import timezone
 import datetime
+from django.db.models import Q
 from django.contrib.auth.decorators import login_required, user_passes_test
 from datetime import timedelta
 from .models import (Servico, DadosNegocio, Cliente, Barbeiro, Agendamento, HorariodeFuncionamento, BloqueioHorario, DIAS_FERIADO, )
@@ -57,6 +58,8 @@ from django.contrib.auth import get_user_model
 User = get_user_model()
 from django.contrib.auth.hashers import make_password
 from django.core.mail import send_mail
+
+
 
 def _listar_profissionais_agendamento():
     """Retorna opções de profissionais (barbeiros ativos e admins) para o agendamento."""
@@ -504,6 +507,7 @@ def agendamento(request, servico_id):
     data = request.GET.get("data", "")
     agora = timezone.localtime()
     data_atual = agora.date().strftime("%Y-%m-%d")
+    _garantir_barbeiro_gestor()
     barbeiros = Barbeiro.objects.filter(ativo=True)
 
     if request.method == "POST":
@@ -575,6 +579,8 @@ def agendamento(request, servico_id):
             "nome_profissional_padrao": _nome_profissional_padrao(),
         }
     )
+
+  
 @login_required
 @barbeiro_apenas
 def barbeiro_confirmar(request):
@@ -740,7 +746,7 @@ def painel_barbeiro(request):
 def _garantir_barbeiro_gestor():
     gestor = (
         User.objects.filter(is_active=True)
-        .filter(models.Q(is_superuser=True) | models.Q(is_staff=True))
+        .filter(Q(is_superuser=True) | Q(is_staff=True))
         .order_by("-is_superuser", "id")
         .first()
     )
@@ -753,11 +759,18 @@ def _garantir_barbeiro_gestor():
         or gestor.username
         or _nome_profissional_padrao()
     )
+
     barbeiro = Barbeiro.objects.filter(usuario=gestor).first()
     if barbeiro:
+        campos_atualizar = []
         if not barbeiro.ativo:
             barbeiro.ativo = True
-            barbeiro.save(update_fields=["ativo"])
+            campos_atualizar.append("ativo")
+        if not (barbeiro.nome or "").strip():
+            barbeiro.nome = nome_gestor
+            campos_atualizar.append("nome")
+        if campos_atualizar:
+            barbeiro.save(update_fields=campos_atualizar)
         return barbeiro
 
     return Barbeiro.objects.create(
@@ -765,7 +778,6 @@ def _garantir_barbeiro_gestor():
         nome=nome_gestor,
         ativo=True,
     )
-
 
 def _obter_barbeiro_selecionado(barbeiro_id=None):
     if barbeiro_id:
@@ -926,6 +938,7 @@ def confirmar_agendamento(request, servico_id):
             "servico_id": servico_id,
         },
     )
+
 
 @login_required
 @staff_member_required
