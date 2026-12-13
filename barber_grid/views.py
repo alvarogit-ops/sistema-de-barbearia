@@ -737,32 +737,56 @@ def painel_barbeiro(request):
         },
     )
 
+def _garantir_barbeiro_gestor():
+    gestor = (
+        User.objects.filter(is_active=True)
+        .filter(models.Q(is_superuser=True) | models.Q(is_staff=True))
+        .order_by("-is_superuser", "id")
+        .first()
+    )
+    if not gestor:
+        return None
+
+    nome_gestor = (
+        gestor.get_full_name().strip()
+        or gestor.first_name.strip()
+        or gestor.username
+        or _nome_profissional_padrao()
+    )
+    barbeiro = Barbeiro.objects.filter(usuario=gestor).first()
+    if barbeiro:
+        if not barbeiro.ativo:
+            barbeiro.ativo = True
+            barbeiro.save(update_fields=["ativo"])
+        return barbeiro
+
+    return Barbeiro.objects.create(
+        usuario=gestor,
+        nome=nome_gestor,
+        ativo=True,
+    )
+
+
 def _obter_barbeiro_selecionado(barbeiro_id=None):
     if barbeiro_id:
         barbeiro = Barbeiro.objects.filter(id=barbeiro_id, ativo=True).first()
         if barbeiro:
             return barbeiro
 
+    barbeiro_gestor = _garantir_barbeiro_gestor()
+    if barbeiro_gestor:
+        return barbeiro_gestor
+
     barbeiro = Barbeiro.objects.filter(ativo=True).order_by("id").first()
     if barbeiro:
         return barbeiro
 
-    # Garante uma instância válida de Barbeiro usando o nome do superusuário (ou "Profissional")
-    superuser = User.objects.filter(is_superuser=True).order_by("id").first()
     nome_padrao = _nome_profissional_padrao()
-    if superuser:
-        barbeiro, _ = Barbeiro.objects.get_or_create(
-            usuario=superuser,
-            defaults={"nome": nome_padrao, "ativo": True},
-        )
-        return barbeiro
-
     barbeiro, _ = Barbeiro.objects.get_or_create(
         nome=nome_padrao,
         defaults={"ativo": True},
     )
     return barbeiro
-
 
 def horarios_disponiveis(request):
     horarios_livres = []
