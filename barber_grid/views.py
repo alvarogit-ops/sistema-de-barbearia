@@ -1143,7 +1143,7 @@ def cancelar_agendamento(request, agendamento_id):
 def logout(request):
     if request.method == "POST":
         auth_logout(request)
-        return redirect("login")
+        return redirect("inicio")
 
     return redirect("inicio")
 
