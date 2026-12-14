@@ -9,9 +9,9 @@
   --bg-canvas: #110f0c;
   --bg-surface: #181511;
   --bg-surface-elevated: #201c16;
-  --bg-card: rgba(24, 21, 17, 0.86);
-  --bg-glass: rgba(17, 15, 12, 0.78);
-  --bg-input: rgba(14, 12, 9, 0.85);
+  --bg-card: #181511;
+  --bg-nav-top: #1c1813;
+  --bg-input: #120f0c;
 
   /* Dourado */
   --gold: #c49a45;
@@ -54,7 +54,7 @@
 }
 
 /* --------------------------------------------------------------------------
-   BASE GLOBAL E FUNDO ATMOSFÉRICO
+   BASE GLOBAL, FUNDO ATMOSFÉRICO E SCROLLBAR OCULTA
    -------------------------------------------------------------------------- */
 html,
 body {
@@ -63,6 +63,15 @@ body {
   font-family: var(--font-sans);
   min-height: 100vh;
   overflow-x: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
 }
 
 body.base-skin-body,
@@ -107,8 +116,19 @@ footer {
   font-style: italic;
 }
 
+/* Links padrão em dourado (sem afetar botões .btn ou itens de menu/marca) */
+a:not(.btn):not(.navbar-brand):not(.dropdown-item) {
+  color: var(--gold);
+  transition: color 0.15s ease;
+}
+
+a:not(.btn):not(.navbar-brand):not(.dropdown-item):hover,
+a:not(.btn):not(.navbar-brand):not(.dropdown-item):focus {
+  color: var(--gold-hover);
+}
+
 /* --------------------------------------------------------------------------
-   UTILITÁRIOS DOURADOS (evita style="..." inline nos templates)
+   UTILITÁRIOS DOURADOS
    -------------------------------------------------------------------------- */
 .text-gold {
   color: var(--gold) !important;
@@ -182,30 +202,26 @@ footer {
 }
 
 /* --------------------------------------------------------------------------
-   NAVBAR, TOPBAR E FOOTER EM VIDRO FOSCO (LIQUID GLASS)
+   NAVBAR, TOPBAR, HEADER E FOOTER (DEGRADÊ PRETO)
    -------------------------------------------------------------------------- */
 .navbar-glass,
 .header-glass,
 .login-topbar,
-.footer-glass {
-  background: var(--bg-glass) !important;
-  backdrop-filter: blur(18px) saturate(145%);
-  -webkit-backdrop-filter: blur(18px) saturate(145%);
-  border-color: var(--border-warm) !important;
-}
-
-.navbar-glass,
-.header-glass,
-.login-topbar {
+.navbar-skin {
+  background: linear-gradient(180deg, var(--bg-nav-top) 0%, var(--bg-canvas) 100%) !important;
   border-bottom: 1px solid var(--border-warm) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
 }
 
-.footer-glass {
+.footer-glass,
+.footer-skin {
+  background: linear-gradient(180deg, var(--bg-canvas) 0%, var(--bg-nav-top) 100%) !important;
   border-top: 1px solid var(--border-warm) !important;
   color: var(--text-muted-warm);
 }
 
-.navbar-glass .nav-link {
+.navbar-glass .nav-link,
+.navbar-skin .nav-link {
   color: var(--text-secondary);
   font-weight: 500;
   border-radius: 10px;
@@ -214,13 +230,39 @@ footer {
 }
 
 .navbar-glass .nav-link:hover,
-.navbar-glass .nav-link.active {
+.navbar-glass .nav-link:focus,
+.navbar-glass .nav-link.active,
+.navbar-skin .nav-link:hover,
+.navbar-skin .nav-link:focus,
+.navbar-skin .nav-link.active {
   color: var(--gold);
   background-color: var(--gold-soft);
 }
 
-.navbar-glass .nav-link i {
+.navbar-glass .nav-link i,
+.navbar-skin .nav-link i {
   color: var(--gold);
+}
+
+.navbar-skin .navbar-collapse.show,
+.navbar-skin .navbar-collapse.collapsing {
+  background: linear-gradient(180deg, #1a1611 0%, var(--bg-canvas) 100%);
+  border-radius: 12px;
+  padding: 0.75rem 1rem;
+  margin-top: 0.5rem;
+  border: 1px solid var(--border-warm);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+}
+
+@media (min-width: 992px) {
+  .navbar-skin .navbar-collapse.show,
+  .navbar-skin .navbar-collapse.collapsing {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+    margin-top: 0;
+  }
 }
 
 /* Dropdowns */
@@ -250,14 +292,12 @@ footer {
 }
 
 /* --------------------------------------------------------------------------
-   CARDS E SUPERFÍCIES PADRÃO (Páginas internas e dashboards)
+   CARDS E SUPERFÍCIES PADRÃO
    -------------------------------------------------------------------------- */
 .card,
 .card-gold,
 .surface-card {
   background: var(--bg-card);
-  backdrop-filter: blur(16px) saturate(135%);
-  -webkit-backdrop-filter: blur(16px) saturate(135%);
   border: 1px solid var(--border-warm);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
@@ -278,9 +318,8 @@ footer {
   border-color: var(--border-warm);
 }
 
-/* Banner de destaque (ex: próxima reserva na tela inicial) */
 .highlight-banner {
-  background: linear-gradient(135deg, rgba(196, 154, 69, 0.16), rgba(24, 21, 17, 0.92));
+  background: linear-gradient(135deg, rgba(196, 154, 69, 0.16), var(--bg-surface) 92%);
   border: 1px solid var(--gold-border);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
@@ -303,8 +342,11 @@ footer {
 }
 
 .btn-gold:hover,
+.btn-gold:focus,
 .login-button:hover,
-.btn-primary:hover {
+.login-button:focus,
+.btn-primary:hover,
+.btn-primary:focus {
   filter: brightness(1.08);
   transform: translateY(-1px);
   color: #110d07 !important;
@@ -431,26 +473,123 @@ footer {
 .auth-card {
   width: 100%;
   background: var(--bg-card);
-  backdrop-filter: blur(18px) saturate(140%);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
-
+  border: 1px solid var(--border-warm);
+  border-radius: 20px;
+  padding: 1.85rem;
+  box-shadow: var(--shadow-card);
 }
 
-/* Esconde scrollbar vertical global mantendo a rolagem ativa */
-html,
-body {
-  scrollbar-width: none;       /* Firefox */
-  -ms-overflow-style: none;    /* IE/Edge antigo */
+.login-header {
+  text-align: center;
+  margin-bottom: 1.4rem;
 }
 
-html::-webkit-scrollbar,
-body::-webkit-scrollbar {
-  width: 0;
-  height: 0;
-  display: none;               /* Chrome, Edge, Safari, Opera */
+.login-header h2 {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 0.35rem;
 }
 
-/* Efeito de transição suave ao rolar (Scroll Reveal) */
+.login-header p {
+  color: var(--text-muted-warm);
+  font-size: 0.92rem;
+}
+
+.login-divider,
+.registro-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1.35rem 0 1rem;
+  color: var(--text-muted-warm);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.login-divider::before,
+.login-divider::after,
+.registro-divider::before,
+.registro-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background-color: var(--border-warm);
+}
+
+.login-register,
+.registro-login-cta {
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--text-muted-warm);
+}
+
+.login-back,
+.registro-back-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin-top: 1.1rem;
+  color: var(--gold);
+  text-decoration: none;
+  font-size: 0.9rem;
+  transition: color 0.15s ease;
+}
+
+.login-back:hover,
+.registro-back-link:hover {
+  color: var(--gold-hover);
+}
+
+/* --------------------------------------------------------------------------
+   TABELAS, BADGES, ALERTAS E MODAIS
+   -------------------------------------------------------------------------- */
+.table {
+  --bs-table-bg: transparent;
+  --bs-table-color: var(--text-primary);
+  --bs-table-border-color: var(--border-warm);
+  --bs-table-hover-bg: rgba(196, 154, 69, 0.07);
+}
+
+.table thead th {
+  color: var(--gold);
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 0.78rem;
+  letter-spacing: 0.05em;
+  border-bottom-color: var(--gold-border);
+}
+
+.badge-gold {
+  background-color: var(--gold-soft);
+  color: var(--gold);
+  border: 1px solid var(--gold-border);
+  font-weight: 600;
+  padding: 0.35em 0.75em;
+  border-radius: 999px;
+}
+
+.alert {
+  border-radius: var(--radius-control);
+}
+
+.modal-content {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-warm);
+  border-radius: var(--radius-card);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.75);
+}
+
+.modal-header,
+.modal-footer {
+  border-color: var(--border-warm);
+}
+
+/* --------------------------------------------------------------------------
+   TRANSIÇÃO AO ROLAR (SCROLL REVEAL)
+   -------------------------------------------------------------------------- */
 .reveal-on-scroll {
   opacity: 0;
   transform: translateY(22px);
@@ -470,33 +609,4 @@ body::-webkit-scrollbar {
     transform: none;
     transition: none;
   }
-}
-
-.btn-gold {
-  background: linear-gradient(135deg, #c49a45 0%, #b18432 100%);
-  border: 1px solid rgba(255, 232, 182, 0.28);
-  color: #14100a;
-  font-weight: 700;
-  border-radius: 12px;
-  box-shadow: 0 8px 24px rgba(196, 154, 69, 0.24);
-  transition: transform 0.15s ease, filter 0.15s ease, box-shadow 0.15s ease;
-}
-
-.btn-gold:hover,
-.btn-gold:focus {
-  filter: brightness(1.08);
-  transform: translateY(-1px);
-  color: #110d07;
-  box-shadow: 0 10px 28px rgba(196, 154, 69, 0.34);
-}
-
-/* Cor dourada para links <a> (sem afetar botões .btn) */
-a:not(.btn) {
-  color: var(--gold, #c49a45);
-  transition: color 0.15s ease;
-}
-
-a:not(.btn):hover,
-a:not(.btn):focus {
-  color: var(--gold-hover, #d8ae58);
 }
