@@ -6,33 +6,32 @@
 <div class="container my-4">
     <div class="row justify-content-center">
         <div class="col-lg-6 col-md-8">
-            <div class="card shadow-sm">
-                <div class="card-body">
+            <div class="card">
+                <div class="card-body p-4">
 
                     <div class="text-center mb-4">
                         {% if cliente.foto_perfil %}
                             <img
                                 src="{{ cliente.foto_perfil.url }}"
                                 alt="Foto de perfil"
-                                class="rounded-circle object-fit-cover"
+                                class="rounded-circle object-fit-cover border border-gold"
                                 style="width: 120px; height: 120px;"
                             >
                         {% else %}
-                            <i
-                                class="bi bi-person-circle text-secondary"
-                                style="font-size: 96px;"
-                            ></i>
+                            <span class="avatar-inicial avatar-inicial-lg mx-auto" aria-hidden="true">
+                                {{ usuario.first_name|default:usuario.username|default:request.user.first_name|default:request.user.username|slice:":1"|upper }}
+                            </span>
                         {% endif %}
 
-                        <h2 class="mt-2 mb-0">
+                        <h2 class="mt-3 mb-0">
                             {{ usuario.get_full_name|default:usuario.username }}
                         </h2>
 
-                        <div class="text-secondary">
+                        <div class="text-muted-warm">
                             {{ usuario.email }}
                         </div>
 
-                        <div class="text-secondary">
+                        <div class="text-gold small fw-semibold mt-1">
                             Administrador
                         </div>
                     </div>
@@ -87,17 +86,17 @@
                         <div class="d-flex gap-2 flex-wrap">
                             <button
                                 type="submit"
-                                class="btn btn-primary"
+                                class="btn btn-gold"
                             >
-                                <i class="bi bi-check-lg"></i>
+                                <i class="bi bi-check-lg me-1"></i>
                                 Salvar
                             </button>
 
                             <a
                                 href="{% url 'alterar_senha_admin' %}"
-                                class="ms-auto btn btn-outline-primary"
+                                class="ms-auto btn btn-outline-gold"
                             >
-                                <i class="bi bi-key"></i>
+                                <i class="bi bi-key me-1"></i>
                                 Alterar senha
                             </a>
                         </div>
