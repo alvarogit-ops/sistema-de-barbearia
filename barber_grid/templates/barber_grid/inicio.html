@@ -1,143 +1,244 @@
 {% extends 'barber_grid/base.html' %}
+{% load static %}
 
 {% block title %}
 Início | {{ negocio.nome|default:'Barber Grid' }}
 {% endblock %}
 
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/inicio.css' %}">
+{% endblock %}
+
 {% block content %}
+<link rel="stylesheet" href="{% static 'css/inicio.css' %}">
 
-<div class="my-4 container">
+<div class="container my-4 my-lg-5 inicio-page">
 
-    <div class="g-4 row">
+    <!-- Saudação no topo -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-2">
+        <div>
+            <h1 class="inicio-greeting">
+                Olá, <em>{{ request.user.first_name|default:request.user.username }}</em>!
+            </h1>
+            <p class="inicio-subgreeting mb-0">
+                Seu próximo momento de cuidado começa aqui.
+            </p>
+        </div>
+        <div class="small" style="color: var(--text-muted-warm);">
+            <i class="bi bi-calendar3 me-1" style="color: var(--gold);"></i>
+            {% now "l, d \d\e F" %}
+        </div>
+    </div>
 
-        <div class="col-md-5">
+    <!-- Linha superior: Banner da barbearia (esquerda) + Próxima reserva (direita) -->
+    <div class="row g-4 align-items-stretch mb-5">
 
-            <div class="text-center h-100 card">
+        <!-- Banner do negócio -->
+        <div class="col-lg-6">
+            <div class="inicio-hero-banner h-100 p-4 p-md-5 d-flex flex-column justify-content-between {% if negocio and negocio.imagem_fundo %}has-bg-image{% endif %}"
+                 {% if negocio and negocio.imagem_fundo %}
+                     style="background-image: url('{{ negocio.imagem_fundo.url }}'); background-size: cover; background-position: center;"
+                 {% endif %}>
 
-                <div class="card-body position-relative text-white d-flex flex-column justify-content-center align-items-center text-center"
-                     {% if negocio and negocio.imagem_fundo %}
-                         style="background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('{{ negocio.imagem_fundo.url }}'); background-size: cover; background-position: center; min-height: 160px;"
-                     {% else %}
-                         style="min-height: 160px;"
-                     {% endif %}>
-                    <div class="position-relative z-1">
-                        {% if not negocio or not negocio.imagem_fundo %}
-                            <i class="bi bi-scissors display-1 text-white"></i>
+                <div class="inicio-hero-content">
+                    <div class="inicio-eyebrow mb-2">Estilo &bull; Tradição &bull; Precisão</div>
+                    <h2 class="inicio-brand-heading mb-2">
+                        {{ negocio.nome|default:'Barber Grid' }}.
+                    </h2>
+                    <p class="mb-4" style="color: #d6cec0; max-width: 440px;">
+                        {% if negocio and negocio.descricao %}
+                            {{ negocio.descricao }}
+                        {% else %}
+                            Mais que um corte, seu momento. Agende seu próximo horário com praticidade e sem espera.
                         {% endif %}
-                    </div>
+                    </p>
+
+                    <a href="{% url 'pagina_servicos' %}" class="btn btn-gold-inicio px-4 py-2 d-inline-flex align-items-center gap-2">
+                        <i class="bi bi-scissors"></i>
+                        <span>Agendar meu horário</span>
+                        <i class="bi bi-arrow-right"></i>
+                    </a>
                 </div>
 
-                <div class="px-3 pb-4 pt-3">
-                    <h4 class="mb-2">{{ negocio.nome|default:'Barber Grid' }}</h4>
-
-                    {% if negocio and negocio.descricao %}
-                        <p class="text-secondary small mb-3">
-                            {{ negocio.descricao }}
-                        </p>
-                    {% else %}
-                        <p class="text-secondary small mb-3">
-                            Agende seu próximo horário com facilidade.
-                        </p>
+                <div class="inicio-hero-content pt-4 mt-3 d-flex flex-wrap align-items-center gap-3 small" style="color: var(--text-muted-warm);">
+                    {% if negocio and negocio.endereco %}
+                        <span class="d-inline-flex align-items-center gap-1">
+                            <i class="bi bi-geo-alt-fill" style="color: var(--gold);"></i>
+                            {{ negocio.endereco }}
+                        </span>
                     {% endif %}
-
-                    {% if negocio and negocio.telefone or negocio and negocio.endereco %}
-                        <div class="text-start small border-top pt-3 mt-2 d-flex flex-column gap-2">
-                            {% if negocio.telefone %}
-                                <div class="d-flex align-items-center gap-2 text-secondary">
-                                    <i class="bi bi-telephone text-primary"></i>
-                                    <span>{{ negocio.telefone }}</span>
-                                </div>
-                            {% endif %}
-
-                            {% if negocio.endereco %}
-                                <div class="d-flex align-items-start gap-2 text-secondary">
-                                    <i class="bi bi-geo-alt text-primary mt-1"></i>
-                                    <span>{{ negocio.endereco }}</span>
-                                </div>
-                            {% endif %}
-                        </div>
+                    {% if negocio and negocio.telefone %}
+                        <span class="d-inline-flex align-items-center gap-1">
+                            <i class="bi bi-telephone-fill" style="color: var(--gold);"></i>
+                            {{ negocio.telefone }}
+                        </span>
                     {% endif %}
                 </div>
 
             </div>
-
         </div>
 
+        <!-- Card "Sua próxima reserva" -->
+        <div class="col-lg-6">
+            <div class="proxima-reserva-card h-100 p-4 p-md-5 d-flex flex-column justify-content-between">
 
-        <div class="col-md-7">
+                <div>
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <span class="inicio-eyebrow">Sua próxima reserva</span>
+                        <i class="bi bi-calendar2-check fs-5" style="color: var(--gold);"></i>
+                    </div>
 
-            <h2>
-                Olá, {{ request.user.first_name|default:request.user.username }}
-            </h2>
-
-            <h5 class="mt-4">
-                Sua próxima reserva
-            </h5>
-
-
-            {% if proxima_reserva %}
-
-                <div class="mb-3 list-group">
-
-                    <a class="d-flex align-items-center gap-3 list-group-item list-group-item-action"
-                       href="{% url 'usuario_historico' %}">
-
-                        <div class="text-center">
-
-                            <div class="fw-bold">
-                                {{ proxima_reserva.horario|time:"H:i" }}
+                    {% if proxima_reserva %}
+                        <div class="d-flex align-items-start gap-3 gap-sm-4 mb-4">
+                            <div class="reserva-date-box flex-shrink-0">
+                                <span class="reserva-date-month">{{ proxima_reserva.data|date:"M" }}</span>
+                                <span class="reserva-date-day d-block">{{ proxima_reserva.data|date:"d" }}</span>
+                                <span class="reserva-date-weekday">{{ proxima_reserva.data|date:"D" }}</span>
                             </div>
 
-                            <small class="text-secondary">
-                                {{ proxima_reserva.data|date:"d/m/Y" }}
-                            </small>
+                            <div class="flex-grow-1">
+                                <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                                    <span class="badge {% if proxima_reserva.status == 'confirmado' %}bg-success{% elif proxima_reserva.status == 'concluido' %}bg-primary{% elif proxima_reserva.status == 'cancelado' or proxima_reserva.status == 'nao_compareceu' %}bg-danger{% else %}bg-warning text-dark{% endif %}">
+                                        {{ proxima_reserva.get_status_display }}
+                                    </span>
+                                </div>
 
-                        </div>
+                                <h3 class="h5 fw-bold text-white mb-1">
+                                    {{ proxima_reserva.servico.nome_servico }}
+                                </h3>
 
-
-                        <div class="me-auto">
-
-                            <div class="fw-semibold">
-                                {{ proxima_reserva.servico.nome_servico }}
+                                <div class="small" style="color: var(--text-muted-warm);">
+                                    {{ proxima_reserva.data|date:"l, d \d\e F" }}
+                                </div>
                             </div>
-
-                            <small class="text-secondary">
-    Barbeiro {{ proxima_reserva.nome_barbeiro_exibicao }}
-</small>
-
                         </div>
 
-
-                        <span class="badge {% if proxima_reserva.status == 'confirmado' %}bg-success{% elif proxima_reserva.status == 'concluido' %}bg-primary{% elif proxima_reserva.status == 'cancelado' or proxima_reserva.status == 'nao_compareceu' %}bg-danger{% else %}bg-warning text-dark{% endif %}">
-                            {{ proxima_reserva.get_status_display }}
-                        </span>
-
-                    </a>
-
+                        <div class="d-flex flex-wrap gap-4 small pb-3 mb-3 border-bottom" style="border-color: var(--border-warm) !important; color: var(--text-muted-warm);">
+                            <span class="d-inline-flex align-items-center gap-1">
+                                <i class="bi bi-clock" style="color: var(--gold);"></i>
+                                <strong class="text-light">{{ proxima_reserva.horario|time:"H:i" }}</strong>
+                                &bull; {{ proxima_reserva.servico.duracao_minutos }} min
+                            </span>
+                            <span class="d-inline-flex align-items-center gap-1">
+                                <i class="bi bi-person" style="color: var(--gold);"></i>
+                                {{ proxima_reserva.nome_barbeiro_exibicao }}
+                            </span>
+                        </div>
+                    {% else %}
+                        <div class="py-3 mb-3">
+                            <h3 class="h5 fw-bold text-white mb-2">Você não tem reservas ativas</h3>
+                            <p class="small mb-0" style="color: var(--text-muted-warm);">
+                                Escolha um serviço e garanta o seu próximo horário na agenda da barbearia.
+                            </p>
+                        </div>
+                    {% endif %}
                 </div>
 
-            {% else %}
-
-                <div class="mb-3 alert alert-info">
-                    Você não tem reservas.
+                <div class="d-flex justify-content-between align-items-center pt-1 gap-3">
+                    {% if proxima_reserva %}
+                        <div>
+                            <div class="fw-bold fs-5 text-white">R$ {{ proxima_reserva.servico.preco }}</div>
+                            <div class="small" style="color: var(--text-muted-warm);">Pagamento no local</div>
+                        </div>
+                        <a href="{% url 'usuario_historico' %}" class="btn btn-outline-gold-inicio px-3 py-2 d-inline-flex align-items-center gap-2">
+                            <span>Ver agendamento</span>
+                            <i class="bi bi-arrow-right"></i>
+                        </a>
+                    {% else %}
+                        <a href="{% url 'pagina_servicos' %}" class="btn btn-gold-inicio px-4 py-2 d-inline-flex align-items-center gap-2">
+                            <i class="bi bi-calendar-plus"></i>
+                            <span>Agendar agora</span>
+                        </a>
+                        <a href="{% url 'usuario_historico' %}" class="small servico-link-gold">
+                            Ver histórico
+                        </a>
+                    {% endif %}
                 </div>
 
-            {% endif %}
-
-
-            <a href="{% url 'pagina_servicos' %}"
-               class="btn btn-primary btn-lg">
-
-                <i class="bi bi-calendar-plus"></i>
-
-                Agendar
-
-            </a>
-
+            </div>
         </div>
 
     </div>
 
-</div>
+    <!-- Seção "Escolha o seu próximo estilo" -->
+    <section class="mb-5">
+        <div class="d-flex justify-content-between align-items-end mb-4">
+            <div>
+                <div class="inicio-eyebrow mb-1">Cuidado em cada detalhe</div>
+                <h2 class="h4 fw-bold text-white mb-0">Escolha o seu próximo estilo</h2>
+            </div>
+            <a href="{% url 'pagina_servicos' %}" class="small servico-link-gold">
+                Todos os serviços &rsaquo;
+            </a>
+        </div>
 
+        {% if servicos %}
+            <div class="row g-4">
+                {% for servico in servicos %}
+                    <div class="col-md-6 col-lg-4">
+                        <div class="card h-100 servico-vitrine-card">
+                            <div class="servico-thumb-box">
+                                {% if servico.imagem %}
+                                    <img src="{{ servico.imagem.url }}" alt="{{ servico.nome_servico }}">
+                                {% else %}
+                                    <i class="bi bi-scissors fs-1" style="color: var(--gold);"></i>
+                                {% endif %}
+                            </div>
+                            <div class="card-body p-4 d-flex flex-column">
+                                <h3 class="h5 fw-bold text-white mb-1">{{ servico.nome_servico }}</h3>
+                                <p class="small mb-3 flex-grow-1" style="color: var(--text-muted-warm);">
+                                    Atendimento com hora marcada e acabamento preciso.
+                                </p>
+                                <div class="small mb-3" style="color: var(--text-muted-warm);">
+                                    <i class="bi bi-clock me-1" style="color: var(--gold);"></i>
+                                    {{ servico.duracao_minutos }} min
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center pt-3 border-top" style="border-color: var(--border-warm) !important;">
+                                    <span class="servico-price-gold">R$ {{ servico.preco }}</span>
+                                    <a href="{% url 'agendamento' servico.id %}" class="servico-link-gold small d-inline-flex align-items-center gap-1">
+                                        <span>Agendar</span>
+                                        <i class="bi bi-arrow-right"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="proxima-reserva-card p-4 text-center">
+                <p class="mb-3" style="color: var(--text-muted-warm);">Nenhum serviço cadastrado no momento.</p>
+                <a href="{% url 'pagina_servicos' %}" class="btn btn-gold-inicio px-4">
+                    Ir para serviços
+                </a>
+            </div>
+        {% endif %}
+    </section>
+
+    <!-- Faixa inferior de destaques -->
+    <div class="row g-4 py-4 inicio-highlights-strip small">
+        <div class="col-md-4 d-flex align-items-start gap-3">
+            <i class="bi bi-clock inicio-highlight-icon mt-1"></i>
+            <div>
+                <div class="fw-semibold text-white">No seu tempo</div>
+                <div>Horários livres consultados em tempo real</div>
+            </div>
+        </div>
+        <div class="col-md-4 d-flex align-items-start gap-3">
+            <i class="bi bi-geo-alt inicio-highlight-icon mt-1"></i>
+            <div>
+                <div class="fw-semibold text-white">Seu ponto de encontro</div>
+                <div>{{ negocio.endereco|default:'Endereço em atualização' }}</div>
+            </div>
+        </div>
+        <div class="col-md-4 d-flex align-items-start gap-3">
+            <i class="bi bi-shield-check inicio-highlight-icon mt-1"></i>
+            <div>
+                <div class="fw-semibold text-white">Você em boas mãos</div>
+                <div>Profissionais dedicados ao seu estilo</div>
+            </div>
+        </div>
+    </div>
+
+</div>
 {% endblock %}

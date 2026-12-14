@@ -1,0 +1,142 @@
+:root {
+  --bg-canvas: #110f0c;
+  --bg-surface: #181511;
+  --bg-elevated: #1f1b15;
+  --gold: #c49a45;
+  --gold-hover: #b08633;
+  --gold-soft: rgba(196, 154, 69, 0.16);
+  --text-light: #f5f2eb;
+  --text-muted-warm: #a89f91;
+  --border-warm: rgba(255, 255, 255, 0.09);
+  --border-gold: rgba(196, 154, 69, 0.36);
+}
+
+.servicos-page {
+  color: var(--text-light);
+}
+
+.servicos-eyebrow {
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-weight: 700;
+}
+
+.servicos-title {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(1.85rem, 3.2vw, 2.5rem);
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 0.25rem;
+}
+
+.servicos-title em {
+  color: var(--gold);
+  font-style: italic;
+}
+
+.servicos-subtitle {
+  color: var(--text-muted-warm);
+  font-size: 0.94rem;
+}
+
+.servico-card-skin {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-warm);
+  border-radius: 16px;
+  overflow: hidden;
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.servico-card-skin:hover {
+  transform: translateY(-4px);
+  border-color: var(--border-gold);
+  box-shadow: 0 18px 38px rgba(0, 0, 0, 0.48);
+}
+
+.servico-media-box {
+  position: relative;
+  height: 215px;
+  background-color: var(--bg-elevated);
+  border-bottom: 1px solid var(--border-warm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.servico-media-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.28s ease;
+}
+
+.servico-card-skin:hover .servico-media-box img {
+  transform: scale(1.03);
+}
+
+.servico-card-name {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.servico-card-desc {
+  color: var(--text-muted-warm);
+  font-size: 0.9rem;
+}
+
+.servico-duration-row {
+  color: var(--text-muted-warm);
+  font-size: 0.85rem;
+}
+
+.servico-price-text {
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.servico-action-link {
+  color: var(--gold);
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  transition: color 0.15s ease, gap 0.15s ease;
+}
+
+.servico-action-link:hover {
+  color: #e8c479;
+  gap: 0.55rem;
+}
+
+.btn-gold-servico {
+  background-color: var(--gold);
+  border: 1px solid var(--gold);
+  color: #16130e;
+  font-weight: 700;
+  border-radius: 10px;
+}
+
+.btn-gold-servico:hover,
+.btn-gold-servico:focus {
+  background-color: var(--gold-hover);
+  border-color: var(--gold-hover);
+  color: #16130e;
+}
+
+.servico-staff-bar {
+  background-color: rgba(17, 15, 12, 0.55);
+  border-top: 1px solid var(--border-warm);
+}
+
+.servicos-footer-note {
+  border-top: 1px solid var(--border-warm);
+  color: var(--text-muted-warm);
+  font-size: 0.85rem;
+}

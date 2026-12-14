@@ -1,83 +1,92 @@
 {% extends 'barber_grid/base.html' %}
+{% load static %}
 
 {% block title %}Serviços | {{ negocio.nome|default:'Barber Grid' }}{% endblock %}
 
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/servicos.css' %}">
+{% endblock %}
+
 {% block content %}
+<link rel="stylesheet" href="{% static 'css/servicos.css' %}">
 
-<div class="my-4 container">
+<div class="container my-4 my-lg-5 servicos-page">
 
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
-        <h2 class="mb-0">
-            Qual serviço?
-        </h2>
+    <!-- Cabeçalho editorial -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end flex-wrap gap-3 mb-4 pb-2">
+        <div>
+            <div class="servicos-eyebrow mb-1">Serviços disponíveis</div>
+            <h1 class="servicos-title">
+                Seu estilo <em>começa aqui.</em>
+            </h1>
+            <p class="servicos-subtitle mb-0">
+                Escolha o cuidado que combina com você e veja os horários livres.
+            </p>
+        </div>
 
         {% if user.is_staff %}
-            <a href="{% url 'novo_servico' %}" class="btn btn-primary btn-sm">
+            <a href="{% url 'novo_servico' %}" class="btn btn-gold-servico btn-sm px-3 py-2">
                 <i class="bi bi-plus-lg me-1"></i>
                 Novo serviço
             </a>
         {% endif %}
     </div>
 
-    <div class="g-4 row row-cols-lg-3 row-cols-md-2 row-cols-1">
+    <!-- Grade de serviços -->
+    <div class="row g-4 row-cols-lg-3 row-cols-md-2 row-cols-1">
 
         {% for servico in servicos %}
 
             <div class="col">
 
-                <div class="h-100 card d-flex flex-column">
+                <div class="card h-100 servico-card-skin d-flex flex-column">
 
                     <a class="text-decoration-none text-reset flex-grow-1 d-flex flex-column"
                        href="{% url 'agendamento' servico.id %}">
 
-                        <div class="text-center bg-body-tertiary py-4">
-
+                        <div class="servico-media-box">
                             {% if servico.imagem %}
-
                                 <img
                                     src="{{ servico.imagem.url }}"
                                     alt="{{ servico.nome_servico }}"
-                                    class="w-100"
-                                    style="height: 240px; object-fit: cover;"
                                 >
-
                             {% else %}
-
-                                <i class="bi bi-scissors display-4 text-secondary"></i>
-
+                                <i class="bi bi-scissors display-4" style="color: var(--gold);"></i>
                             {% endif %}
-
                         </div>
 
-                        <div class="card-body">
-                            <div class="card-title h5">
+                        <div class="card-body p-4 d-flex flex-column">
+                            <h2 class="h5 servico-card-name mb-2">
                                 {{ servico.nome_servico }}
+                            </h2>
+
+                            <p class="servico-card-desc flex-grow-1 mb-3">
+                                Atendimento com hora marcada, precisão e finalização completa.
+                            </p>
+
+                            <div class="servico-duration-row pb-3 mb-3 border-bottom" style="border-color: var(--border-warm) !important;">
+                                <i class="bi bi-clock me-1" style="color: var(--gold);"></i>
+                                {{ servico.duracao_minutos }} min
                             </div>
 
-                            <p class="text-secondary card-text">
-                                Serviço de barbearia.
-                            </p>
-                        </div>
+                            <div class="d-flex justify-content-between align-items-center mt-auto">
+                                <span class="servico-price-text">
+                                    R$ {{ servico.preco }}
+                                </span>
 
-                        <div class="d-flex justify-content-between card-footer mt-auto">
-
-                            <span>
-                                <i class="bi bi-clock"></i>
-                                {{ servico.duracao_minutos }} min
-                            </span>
-
-                            <strong>
-                                R$ {{ servico.preco }}
-                            </strong>
-
+                                <span class="servico-action-link">
+                                    <span>Agendar</span>
+                                    <i class="bi bi-arrow-right"></i>
+                                </span>
+                            </div>
                         </div>
 
                     </a>
 
                     {% if user.is_staff %}
-                        <div class="card-footer bg-transparent border-top d-flex justify-content-end gap-2">
+                        <div class="px-4 py-3 servico-staff-bar d-flex justify-content-end gap-2">
                             <a href="{% url 'editar_servico' servico.id %}"
-                               class="btn btn-outline-primary btn-sm">
+                               class="btn btn-outline-light btn-sm">
                                 <i class="bi bi-pencil me-1"></i>
                                 Editar
                             </a>
@@ -102,15 +111,24 @@
         {% empty %}
 
             <div class="col-12">
-
-                <div class="alert alert-info">
-                    Nenhum serviço disponível no momento.
+                <div class="servico-card-skin p-4 text-center">
+                    <p class="mb-0 servico-card-desc">
+                        Nenhum serviço disponível no momento.
+                    </p>
                 </div>
-
             </div>
 
         {% endfor %}
 
+    </div>
+
+    <!-- Rodapé informativo da seção -->
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mt-5 pt-3 servicos-footer-note">
+        <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-shield-check" style="color: var(--gold);"></i>
+            <span>Todos os serviços incluem atendimento personalizado e finalização.</span>
+        </div>
+        <span>Pagamento na barbearia</span>
     </div>
 
 </div>

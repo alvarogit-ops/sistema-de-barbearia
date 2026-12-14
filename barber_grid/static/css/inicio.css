@@ -1,0 +1,211 @@
+:root {
+  --bg-canvas: #110f0c;
+  --bg-surface: #181511;
+  --bg-elevated: #1f1b15;
+  --gold: #c49a45;
+  --gold-hover: #b08633;
+  --gold-soft: rgba(196, 154, 69, 0.16);
+  --text-light: #f5f2eb;
+  --text-muted-warm: #a89f91;
+  --border-warm: rgba(255, 255, 255, 0.09);
+  --border-gold: rgba(196, 154, 69, 0.34);
+}
+
+.inicio-page {
+  color: var(--text-light);
+}
+
+.inicio-eyebrow {
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-weight: 700;
+}
+
+.inicio-greeting {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(1.75rem, 3vw, 2.35rem);
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 0.15rem;
+}
+
+.inicio-greeting em {
+  color: var(--gold);
+  font-style: italic;
+}
+
+.inicio-subgreeting {
+  color: var(--text-muted-warm);
+  font-size: 0.92rem;
+}
+
+/* Banner hero do negócio à esquerda */
+.inicio-hero-banner {
+  position: relative;
+  min-height: 290px;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid var(--border-warm);
+  background:
+    radial-gradient(circle at 15% 20%, rgba(196, 154, 69, 0.24), transparent 50%),
+    linear-gradient(135deg, #1b1712 0%, #110f0c 100%);
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.45);
+}
+
+.inicio-hero-banner.has-bg-image::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(17, 15, 12, 0.9) 0%,
+    rgba(17, 15, 12, 0.68) 55%,
+    rgba(17, 15, 12, 0.38) 100%
+  );
+  z-index: 0;
+}
+
+.inicio-hero-content {
+  position: relative;
+  z-index: 1;
+}
+
+.inicio-brand-heading {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(1.85rem, 3.2vw, 2.5rem);
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.1;
+}
+
+/* Card "Sua próxima reserva" à direita */
+.proxima-reserva-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-warm);
+  border-radius: 18px;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.4);
+}
+
+.reserva-date-box {
+  min-width: 68px;
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-gold);
+  border-radius: 12px;
+  padding: 0.55rem 0.65rem;
+  text-align: center;
+}
+
+.reserva-date-month {
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-weight: 700;
+  display: block;
+}
+
+.reserva-date-day {
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.1;
+}
+
+.reserva-date-weekday {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  color: var(--text-muted-warm);
+}
+
+/* Botões dourados */
+.btn-gold-inicio {
+  background-color: var(--gold);
+  border: 1px solid var(--gold);
+  color: #16130e;
+  font-weight: 700;
+  border-radius: 10px;
+  transition: background-color 0.15s ease, transform 0.12s ease;
+}
+
+.btn-gold-inicio:hover,
+.btn-gold-inicio:focus {
+  background-color: var(--gold-hover);
+  border-color: var(--gold-hover);
+  color: #16130e;
+}
+
+.btn-outline-gold-inicio {
+  border: 1px solid var(--border-gold);
+  color: var(--gold);
+  background: transparent;
+  font-weight: 600;
+  border-radius: 10px;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.btn-outline-gold-inicio:hover,
+.btn-outline-gold-inicio:focus {
+  background-color: var(--gold-soft);
+  color: #f3d493;
+  border-color: var(--gold);
+}
+
+/* Cards da grade de serviços */
+.servico-vitrine-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-warm);
+  border-radius: 16px;
+  overflow: hidden;
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.servico-vitrine-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--border-gold);
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.48);
+}
+
+.servico-thumb-box {
+  height: 175px;
+  background-color: var(--bg-elevated);
+  border-bottom: 1px solid var(--border-warm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.servico-thumb-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.servico-price-gold {
+  color: var(--gold);
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.servico-link-gold {
+  color: var(--gold);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.servico-link-gold:hover {
+  color: #e6c278;
+}
+
+/* Faixa inferior de destaques/informações */
+.inicio-highlights-strip {
+  border-top: 1px solid var(--border-warm);
+  color: var(--text-muted-warm);
+}
+
+.inicio-highlight-icon {
+  color: var(--gold);
+  font-size: 1.15rem;
+}
