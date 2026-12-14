@@ -110,9 +110,11 @@ def _nome_profissional_padrao():
 def _intervalos_colidem(inicio_a, fim_a, inicio_b, fim_b):
     return inicio_a < fim_b and fim_a > inicio_b
 
-
 def verificar_horario_disponivel(data_obj, horario_obj, duracao_minutos=30, barbeiro_id=None):
-    hoje = timezone.localdate()
+    tz = timezone.get_current_timezone()
+    agora = timezone.localtime()
+    hoje = agora.date()
+
     if data_obj < hoje:
         return False, "Não é possível agendar para uma data passada."
 
@@ -120,11 +122,14 @@ def verificar_horario_disponivel(data_obj, horario_obj, duracao_minutos=30, barb
     if eh_feriado:
         return False, "Não é possível agendar em um feriado nacional."
 
-    data_horario_aware = timezone.make_aware(
+    duracao = max(int(duracao_minutos or 30), 1)
+    inicio_slot_dt = timezone.make_aware(
         datetime.datetime.combine(data_obj, horario_obj),
-        timezone.get_current_timezone(),
+        tz,
     )
-    if data_horario_aware <= timezone.localtime():
+    fim_slot_dt = inicio_slot_dt + timedelta(minutes=duracao)
+
+    if inicio_slot_dt <= agora:
         return False, "Não é possível agendar para um horário que já passou."
 
     dia_escolhido = data_obj.weekday()
@@ -135,20 +140,33 @@ def verificar_horario_disponivel(data_obj, horario_obj, duracao_minutos=30, barb
     if not funcionamento:
         return False, "A barbearia não funciona neste dia da semana."
 
-    fim_slot_dt = datetime.datetime.combine(data_obj, horario_obj) + timedelta(
-        minutes=duracao_minutos
+    inicio_exp_dt = timezone.make_aware(
+        datetime.datetime.combine(data_obj, funcionamento.horario_inicio),
+        tz,
     )
-    if fim_slot_dt.date() != data_obj:
-        return False, "Horário fora do expediente de funcionamento."
+    fim_exp_dt = timezone.make_aware(
+        datetime.datetime.combine(data_obj, funcionamento.horario_fim),
+        tz,
+    )
+    if fim_exp_dt <= inicio_exp_dt:
+        fim_exp_dt += timedelta(days=1)
 
-    fim_slot = fim_slot_dt.time()
-    if horario_obj < funcionamento.horario_inicio or fim_slot > funcionamento.horario_fim:
+    if inicio_slot_dt < inicio_exp_dt or fim_slot_dt > fim_exp_dt:
         return False, "Horário fora do expediente de funcionamento."
 
     if funcionamento.almoco_inicio and funcionamento.almoco_fim:
-        if _intervalos_colidem(
-            horario_obj, fim_slot, funcionamento.almoco_inicio, funcionamento.almoco_fim
-        ):
+        inicio_almoco_dt = timezone.make_aware(
+            datetime.datetime.combine(data_obj, funcionamento.almoco_inicio),
+            tz,
+        )
+        fim_almoco_dt = timezone.make_aware(
+            datetime.datetime.combine(data_obj, funcionamento.almoco_fim),
+            tz,
+        )
+        if fim_almoco_dt <= inicio_almoco_dt:
+            fim_almoco_dt += timedelta(days=1)
+
+        if _intervalos_colidem(inicio_slot_dt, fim_slot_dt, inicio_almoco_dt, fim_almoco_dt):
             return False, "Horário indisponível devido ao intervalo de almoço."
 
     bloqueios = BloqueioHorario.objects.filter(
@@ -159,28 +177,39 @@ def verificar_horario_disponivel(data_obj, horario_obj, duracao_minutos=30, barb
         if not bloqueio.horario_inicio or not bloqueio.horario_fim:
             motivo_txt = f" ({bloqueio.motivo})" if bloqueio.motivo else ""
             return False, f"Horário bloqueado{motivo_txt}."
-        if _intervalos_colidem(
-            horario_obj, fim_slot, bloqueio.horario_inicio, bloqueio.horario_fim
-        ):
+
+        inicio_bloq_dt = timezone.make_aware(
+            datetime.datetime.combine(data_obj, bloqueio.horario_inicio),
+            tz,
+        )
+        fim_bloq_dt = timezone.make_aware(
+            datetime.datetime.combine(data_obj, bloqueio.horario_fim),
+            tz,
+        )
+        if fim_bloq_dt <= inicio_bloq_dt:
+            fim_bloq_dt += timedelta(days=1)
+
+        if _intervalos_colidem(inicio_slot_dt, fim_slot_dt, inicio_bloq_dt, fim_bloq_dt):
             motivo_txt = f" ({bloqueio.motivo})" if bloqueio.motivo else ""
             return False, f"Horário bloqueado{motivo_txt}."
 
-    # Conflito de intervalo [inicio, fim] filtrado pelo barbeiro (se informado)
     agendamentos_dia = (
         Agendamento.objects.filter(data=data_obj)
-        .exclude(status="cancelado")
+        .exclude(status__in=["cancelado", "nao_compareceu"])
         .select_related("servico")
     )
     if barbeiro_id:
         agendamentos_dia = agendamentos_dia.filter(barbeiro_id=barbeiro_id)
 
     for ag in agendamentos_dia:
-        duracao_ag = ag.servico.duracao_minutos or 30
-        fim_ag = (
-            datetime.datetime.combine(data_obj, ag.horario)
-            + timedelta(minutes=duracao_ag)
-        ).time()
-        if _intervalos_colidem(horario_obj, fim_slot, ag.horario, fim_ag):
+        duracao_ag = (ag.servico.duracao_minutos if ag.servico else None) or 30
+        inicio_ag_dt = timezone.make_aware(
+            datetime.datetime.combine(data_obj, ag.horario),
+            tz,
+        )
+        fim_ag_dt = inicio_ag_dt + timedelta(minutes=duracao_ag)
+
+        if _intervalos_colidem(inicio_slot_dt, fim_slot_dt, inicio_ag_dt, fim_ag_dt):
             return False, "Este horário entra em conflito com outro agendamento."
 
     return True, None
@@ -720,11 +749,8 @@ def horarios_disponiveis(request):
         if servico_obj and servico_obj.duracao_minutos:
             duracao = servico_obj.duracao_minutos
 
-    barbeiro_id_resolvido = None
-    if barbeiro_id:
-        barbeiro_obj = Barbeiro.objects.filter(id=barbeiro_id, ativo=True).first()
-        if barbeiro_obj:
-            barbeiro_id_resolvido = barbeiro_obj.id
+    barbeiro_selecionado = _obter_barbeiro_selecionado(barbeiro_id)
+    barbeiro_id_resolvido = barbeiro_selecionado.id if barbeiro_selecionado else None
 
     if data:
         try:

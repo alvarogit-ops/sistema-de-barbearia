@@ -50,6 +50,7 @@
                 <input class="form-control"
                        type="date"
                        id="data"
+                       min="{{ data_atual }}"
                        value="{{ data_atual }}">
 
                 <button type="button"
@@ -63,6 +64,11 @@
     </div>
 
     <div id="mensagem-horarios"></div>
+
+    <div id="carregando-horarios" class="text-center py-4" style="display: none;">
+        <div class="spinner-border text-primary" role="status" aria-hidden="true"></div>
+        <div class="text-secondary small mt-2">Carregando horários...</div>
+    </div>
 
     <div class="mb-3 card"
          id="card-barbeiro"
@@ -93,8 +99,10 @@ const botaoAnterior = document.getElementById("data-anterior");
 const botaoProxima = document.getElementById("data-proxima");
 const cardBarbeiro = document.getElementById("card-barbeiro");
 const mensagemHorarios = document.getElementById("mensagem-horarios");
+const carregandoHorarios = document.getElementById("carregando-horarios");
 
 const servicoId = "{{ servico.id }}";
+const dataMinima = "{{ data_atual }}";
 const nomePadraoFallback = "{{ nome_profissional_padrao|default:'Profissional'|escapejs }}";
 
 // Feriados nacionais de data fixa: mês-dia
@@ -116,15 +124,21 @@ function atualizarNomeCard() {
     nomeProfissionalCard.textContent = nome || nomePadraoFallback || "Profissional";
 }
 
+function atualizarEstadoBotaoAnterior() {
+    botaoAnterior.disabled = !campoData.value || campoData.value <= dataMinima;
+}
+
 function carregarHorarios() {
     const data = campoData.value;
     const barbeiroId = campoBarbeiro.value;
 
     atualizarNomeCard();
+    atualizarEstadoBotaoAnterior();
 
     div_horarios.innerHTML = "";
     mensagemHorarios.innerHTML = "";
     cardBarbeiro.style.display = "none";
+    carregandoHorarios.style.display = "none";
 
     if (!data) return;
 
@@ -147,6 +161,8 @@ function carregarHorarios() {
     if (barbeiroId) {
         params.append("barbeiro_id", barbeiroId);
     }
+
+    carregandoHorarios.style.display = "block";
 
     fetch(`/horarios-disponiveis/?${params.toString()}`)
         .then(resposta => {
@@ -184,6 +200,12 @@ function carregarHorarios() {
                 card.textContent = horario;
 
                 card.addEventListener("click", () => {
+                    card.disabled = true;
+                    card.innerHTML = `
+                        <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+                        ${horario}
+                    `;
+
                     const destinoParams = new URLSearchParams({
                         data: data,
                         horario: horario,
@@ -204,6 +226,9 @@ function carregarHorarios() {
                 </div>
             `;
             console.error(erro);
+        })
+        .finally(() => {
+            carregandoHorarios.style.display = "none";
         });
 }
 
@@ -211,9 +236,11 @@ campoData.addEventListener("change", carregarHorarios);
 campoBarbeiro.addEventListener("change", carregarHorarios);
 
 botaoAnterior.addEventListener("click", () => {
+    if (campoData.value <= dataMinima) return;
     const data = new Date(campoData.value + "T12:00:00");
     data.setDate(data.getDate() - 1);
-    campoData.value = formatarData(data);
+    const novaData = formatarData(data);
+    campoData.value = novaData < dataMinima ? dataMinima : novaData;
     carregarHorarios();
 });
 
