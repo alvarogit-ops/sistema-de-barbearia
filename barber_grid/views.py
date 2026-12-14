@@ -6,6 +6,7 @@ from django.shortcuts import redirect
 from django.contrib import messages
 from django.utils import timezone
 import datetime
+from datetime import timedelta
 from django.db.models import Q
 from django.contrib.auth.decorators import login_required, user_passes_test
 from datetime import timedelta
@@ -59,8 +60,18 @@ User = get_user_model()
 from django.contrib.auth.hashers import make_password
 from django.core.mail import send_mail
 
-
-
+def _agendamento_expirado(agendamento):
+    if agendamento.status != "solicitado":
+        return False
+    duracao_minutos = (
+        agendamento.servico.duracao_minutos if agendamento.servico else None
+    ) or 30
+    inicio_dt = timezone.make_aware(
+        datetime.datetime.combine(agendamento.data, agendamento.horario),
+        timezone.get_current_timezone(),
+    )
+    limite_aprovacao = inicio_dt + timedelta(minutes=duracao_minutos, hours=1)
+    return timezone.localtime() > limite_aprovacao
 
 def admin_apenas(view_func):
     @wraps(view_func)
@@ -527,6 +538,13 @@ def barbeiro_confirmar(request):
             return redirect("barbeiro_confirmar")
 
         if acao == "confirmar":
+            if _agendamento_expirado(agendamento):
+                messages.error(
+                    request,
+                    "O prazo para aprovar este agendamento expirou (1 hora após a duração do serviço).",
+                )
+                return redirect("barbeiro_confirmar")
+
             agendamento.status = "confirmado"
             agendamento.save(update_fields=["status"])
             messages.success(request, "Agendamento confirmado com sucesso!")
@@ -539,19 +557,20 @@ def barbeiro_confirmar(request):
 
         return redirect("barbeiro_confirmar")
 
-    agendamentos = (
+    agendamentos = list(
         Agendamento.objects.filter(barbeiro=barbeiro, status="solicitado")
         .select_related("cliente__usuario", "servico", "barbeiro")
         .order_by("data", "horario")
     )
+    for ag in agendamentos:
+        ag.expirado = _agendamento_expirado(ag)
+
     return render(
         request,
         "barber_grid/barbeiro_confirmar.html",
         {"agendamentos": agendamentos},
     )
 
-
-@login_required
 @login_required
 @barbeiro_apenas
 def barbeiro_atualizar_status_agendamento(request, agendamento_id):

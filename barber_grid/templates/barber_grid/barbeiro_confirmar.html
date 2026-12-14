@@ -20,8 +20,15 @@
                 </div>
 
                 <div class="me-auto">
-                    <div class="fw-semibold">
-                        {{ agendamento.servico.nome_servico }}
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="fw-semibold">
+                            {{ agendamento.servico.nome_servico }}
+                        </span>
+                        {% if agendamento.expirado %}
+                            <span class="badge text-bg-secondary">Expirado</span>
+                        {% else %}
+                            <span class="badge text-bg-warning">Solicitado</span>
+                        {% endif %}
                     </div>
                     <div>
                         <small class="text-secondary">
@@ -42,16 +49,19 @@
                     </div>
                 </div>
 
-                <div class="d-flex flex-wrap gap-2">
-                    <form method="POST" action="{% url 'barbeiro_confirmar' %}">
-                        {% csrf_token %}
-                        <input type="hidden" name="agendamento_id" value="{{ agendamento.id }}">
-                        <input type="hidden" name="acao" value="confirmar">
-                        <button type="submit" class="btn btn-success btn-sm">
-                            <i class="bi bi-check-lg me-1"></i>
-                            Confirmar
-                        </button>
-                    </form>
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    {% if not agendamento.expirado %}
+                        <form method="POST" action="{% url 'barbeiro_confirmar' %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="agendamento_id" value="{{ agendamento.id }}">
+                            <input type="hidden" name="acao" value="confirmar">
+                            <button type="submit" class="btn btn-success btn-sm">
+                                <i class="bi bi-check-lg me-1"></i>
+                                Confirmar
+                            </button>
+                        </form>
+                    {% endif %}
+
                     <form method="POST"
                           action="{% url 'barbeiro_confirmar' %}"
                           onsubmit="return confirm('Deseja realmente cancelar este agendamento?');">
