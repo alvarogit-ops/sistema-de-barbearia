@@ -1,6 +1,5 @@
 /* ==========================================================================
    BARBER GRID — TEMA DOURADO & ESCURO UNIFICADO (DRY)
-   Substitui múltiplos CSS de página (base-skin, login, registro, inicio, servicos)
    ========================================================================== */
 
 :root,
@@ -116,7 +115,7 @@ footer {
   font-style: italic;
 }
 
-/* Links padrão em dourado (sem afetar botões .btn ou itens de menu/marca) */
+/* Links padrão em dourado */
 a:not(.btn):not(.navbar-brand):not(.dropdown-item):not(.nav-link) {
   color: var(--gold);
   transition: color 0.15s ease;
@@ -204,6 +203,20 @@ a:not(.btn):not(.navbar-brand):not(.dropdown-item):not(.nav-link):focus {
 /* --------------------------------------------------------------------------
    NAVBAR, TOPBAR, HEADER E FOOTER (DEGRADÊ PRETO)
    -------------------------------------------------------------------------- */
+.navbar {
+  z-index: 1030;
+}
+
+.navbar .dropdown {
+  position: relative;
+  z-index: 1040;
+}
+
+.navbar .dropdown-menu {
+  z-index: 1050;
+  pointer-events: auto;
+}
+
 .navbar-glass,
 .header-glass,
 .login-topbar,
@@ -340,7 +353,8 @@ a:not(.btn):not(.navbar-brand):not(.dropdown-item):not(.nav-link):focus {
 .btn-gold,
 .login-button,
 button.login-button,
-.btn-primary {
+.btn-primary,
+button[type="submit"].btn-primary {
   background: linear-gradient(135deg, var(--gold) 0%, #b18432 100%) !important;
   border: 1px solid rgba(255, 232, 182, 0.28) !important;
   color: #14100a !important;
@@ -358,7 +372,9 @@ button.login-button,
 button.login-button:hover,
 button.login-button:focus,
 .btn-primary:hover,
-.btn-primary:focus {
+.btn-primary:focus,
+button[type="submit"].btn-primary:hover,
+button[type="submit"].btn-primary:focus {
   filter: brightness(1.08);
   transform: translateY(-1px);
   color: #110d07 !important;
@@ -401,13 +417,17 @@ button.login-button:focus,
 }
 
 /* --------------------------------------------------------------------------
-   FORMULÁRIOS E INPUTS
+   FORMULÁRIOS, INPUTS E AUTOFILL
    -------------------------------------------------------------------------- */
 .form-label {
   color: var(--text-secondary);
   font-weight: 600;
   font-size: 0.88rem;
   margin-bottom: 0.4rem;
+}
+
+.form-text {
+  color: var(--text-muted-warm) !important;
 }
 
 .form-control,
@@ -427,8 +447,23 @@ button.login-button:focus,
 
 .form-control:focus,
 .form-select:focus {
+  background-color: var(--bg-input) !important;
   border-color: var(--gold) !important;
+  color: var(--text-primary) !important;
   box-shadow: 0 0 0 0.22rem rgba(196, 154, 69, 0.22) !important;
+}
+
+/* Impede fundo branco do autofill do navegador */
+.form-control:-webkit-autofill,
+.form-control:-webkit-autofill:hover,
+.form-control:-webkit-autofill:focus,
+.form-control:-webkit-autofill:active,
+.form-select:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px var(--bg-input) inset !important;
+  -webkit-text-fill-color: var(--text-primary) !important;
+  caret-color: var(--text-primary) !important;
+  border-color: var(--border-warm) !important;
+  transition: background-color 9999s ease-out 0s;
 }
 
 .input-group-text {
@@ -634,8 +669,34 @@ button.login-button:focus,
   border-radius: 999px;
 }
 
+/* Alertas em modo escuro quente (evita azul/ciano estourado) */
 .alert {
   border-radius: var(--radius-control);
+  border-width: 1px;
+}
+
+.alert-info {
+  background-color: rgba(196, 154, 69, 0.12) !important;
+  border-color: var(--gold-border) !important;
+  color: var(--text-primary) !important;
+}
+
+.alert-success {
+  background-color: rgba(46, 160, 108, 0.16) !important;
+  border-color: rgba(63, 185, 128, 0.38) !important;
+  color: #d9f7e8 !important;
+}
+
+.alert-warning {
+  background-color: rgba(217, 155, 43, 0.16) !important;
+  border-color: rgba(235, 175, 60, 0.4) !important;
+  color: #fcebc2 !important;
+}
+
+.alert-danger {
+  background-color: rgba(220, 68, 68, 0.16) !important;
+  border-color: rgba(235, 87, 87, 0.4) !important;
+  color: #ffd6d6 !important;
 }
 
 .modal-content {
@@ -672,18 +733,4 @@ button.login-button:focus,
     transform: none;
     transition: none;
   }
-}
-
-.navbar {
-  z-index: 1030;
-}
-
-.navbar .dropdown {
-  position: relative;
-  z-index: 1040;
-}
-
-.navbar .dropdown-menu {
-  z-index: 1050;
-  pointer-events: auto;
 }
