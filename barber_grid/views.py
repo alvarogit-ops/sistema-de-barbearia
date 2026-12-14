@@ -5,8 +5,7 @@ from django.contrib.auth import authenticate, login as auth_login
 from django.shortcuts import redirect
 from django.contrib import messages
 from django.utils import timezone
-import datetime
-from datetime import timedelta, time, datetime
+from datetime import timedelta, time, datetime, date
 from django.db.models import Q
 from django.contrib.auth.decorators import login_required, user_passes_test
 from .models import (Servico, DadosNegocio, Cliente, Barbeiro, Agendamento, HorariodeFuncionamento, BloqueioHorario, DIAS_FERIADO, )

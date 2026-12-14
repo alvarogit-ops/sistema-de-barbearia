@@ -1,0 +1,436 @@
+/* ==========================================================================
+   BARBER GRID — TEMA DOURADO & ESCURO UNIFICADO (DRY)
+   Substitui múltiplos CSS de página (base-skin, login, registro, inicio, servicos)
+   ========================================================================== */
+
+:root,
+[data-bs-theme="dark"] {
+  /* Fundos quentes */
+  --bg-canvas: #110f0c;
+  --bg-surface: #181511;
+  --bg-surface-elevated: #201c16;
+  --bg-card: rgba(24, 21, 17, 0.86);
+  --bg-glass: rgba(17, 15, 12, 0.78);
+  --bg-input: rgba(14, 12, 9, 0.85);
+
+  /* Dourado */
+  --gold: #c49a45;
+  --gold-hover: #d8ae58;
+  --gold-active: #b18837;
+  --gold-soft: rgba(196, 154, 69, 0.14);
+  --gold-soft-hover: rgba(196, 154, 69, 0.24);
+  --gold-border: rgba(196, 154, 69, 0.35);
+
+  /* Bordas e textos */
+  --border-warm: rgba(196, 154, 69, 0.22);
+  --border-subtle: rgba(255, 248, 235, 0.1);
+  --text-primary: #f5efe6;
+  --text-secondary: #cfc5b4;
+  --text-muted-warm: #9c9180;
+
+  /* Tipografia */
+  --font-sans: "Montserrat", "Lato", system-ui, -apple-system, sans-serif;
+  --font-display: "Playfair Display", Georgia, serif;
+
+  /* Sombras e raios */
+  --radius-card: 18px;
+  --radius-control: 12px;
+  --shadow-card: 0 20px 50px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(196, 154, 69, 0.08);
+  --shadow-gold: 0 8px 24px rgba(196, 154, 69, 0.24);
+
+  /* Overrides nativos do Bootstrap 5.3 */
+  --bs-body-bg: var(--bg-canvas);
+  --bs-body-color: var(--text-primary);
+  --bs-body-font-family: var(--font-sans);
+  --bs-emphasis-color: #ffffff;
+  --bs-secondary-color: var(--text-muted-warm);
+  --bs-border-color: var(--border-warm);
+  --bs-primary: var(--gold);
+  --bs-primary-rgb: 196, 154, 69;
+  --bs-link-color: var(--gold);
+  --bs-link-hover-color: var(--gold-hover);
+  --bs-card-bg: var(--bg-card);
+  --bs-card-border-color: var(--border-warm);
+}
+
+/* --------------------------------------------------------------------------
+   BASE GLOBAL E FUNDO ATMOSFÉRICO
+   -------------------------------------------------------------------------- */
+html,
+body {
+  background-color: var(--bg-canvas) !important;
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+body.base-skin-body,
+body.login-skin {
+  background:
+    radial-gradient(circle at 50% -10%, rgba(196, 154, 69, 0.14), transparent 52%),
+    radial-gradient(circle at 85% 90%, rgba(196, 154, 69, 0.07), transparent 45%),
+    var(--bg-canvas) !important;
+  position: relative;
+}
+
+.login-ambient-glow {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(circle at 50% 22%, rgba(196, 154, 69, 0.13), transparent 58%);
+}
+
+main,
+header,
+nav,
+footer {
+  position: relative;
+  z-index: 1;
+}
+
+/* Tipografia de destaque */
+.font-display,
+.titulo-destaque,
+.login-header h2,
+.hero-title {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+.font-display em,
+.titulo-destaque em,
+.login-header h2 em,
+.hero-title em {
+  color: var(--gold);
+  font-style: italic;
+}
+
+/* --------------------------------------------------------------------------
+   UTILITÁRIOS DOURADOS (evita style="..." inline nos templates)
+   -------------------------------------------------------------------------- */
+.text-gold {
+  color: var(--gold) !important;
+}
+
+.text-muted-warm {
+  color: var(--text-muted-warm) !important;
+}
+
+.bg-surface {
+  background-color: var(--bg-surface) !important;
+}
+
+.bg-surface-elevated {
+  background-color: var(--bg-surface-elevated) !important;
+}
+
+.border-gold {
+  border-color: var(--border-warm) !important;
+}
+
+.login-link-gold,
+.footer-gold-link,
+.link-gold {
+  color: var(--gold) !important;
+  text-decoration: none;
+  font-weight: 600;
+  transition: color 0.15s ease, opacity 0.15s ease;
+}
+
+.login-link-gold:hover,
+.footer-gold-link:hover,
+.link-gold:hover {
+  color: var(--gold-hover) !important;
+  text-decoration: underline;
+}
+
+/* --------------------------------------------------------------------------
+   LOGOTIPOS E TÍTULOS DE NEGÓCIO
+   -------------------------------------------------------------------------- */
+#imagem_logotipo,
+.logo-barbearia {
+  display: inline-block;
+  height: 60px;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  background: transparent;
+}
+
+.img-titulo-negocio {
+  display: inline-block;
+  height: 68px;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  background: transparent;
+}
+
+@media (max-width: 767.98px) {
+  #imagem_logotipo,
+  .logo-barbearia {
+    height: 72px;
+    max-width: 85vw;
+  }
+
+  .img-titulo-negocio {
+    height: 64px;
+    max-width: 90vw;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   NAVBAR, TOPBAR E FOOTER EM VIDRO FOSCO (LIQUID GLASS)
+   -------------------------------------------------------------------------- */
+.navbar-glass,
+.header-glass,
+.login-topbar,
+.footer-glass {
+  background: var(--bg-glass) !important;
+  backdrop-filter: blur(18px) saturate(145%);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  border-color: var(--border-warm) !important;
+}
+
+.navbar-glass,
+.header-glass,
+.login-topbar {
+  border-bottom: 1px solid var(--border-warm) !important;
+}
+
+.footer-glass {
+  border-top: 1px solid var(--border-warm) !important;
+  color: var(--text-muted-warm);
+}
+
+.navbar-glass .nav-link {
+  color: var(--text-secondary);
+  font-weight: 500;
+  border-radius: 10px;
+  padding: 0.45rem 0.8rem;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.navbar-glass .nav-link:hover,
+.navbar-glass .nav-link.active {
+  color: var(--gold);
+  background-color: var(--gold-soft);
+}
+
+.navbar-glass .nav-link i {
+  color: var(--gold);
+}
+
+/* Dropdowns */
+.dropdown-menu {
+  background-color: var(--bg-surface-elevated);
+  border: 1px solid var(--border-warm);
+  border-radius: 14px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
+  padding: 0.4rem;
+}
+
+.dropdown-item {
+  color: var(--text-primary);
+  border-radius: 9px;
+  padding: 0.5rem 0.85rem;
+  font-size: 0.92rem;
+}
+
+.dropdown-item:hover,
+.dropdown-item:focus {
+  background-color: var(--gold-soft);
+  color: var(--gold);
+}
+
+.dropdown-divider {
+  border-color: var(--border-warm);
+}
+
+/* --------------------------------------------------------------------------
+   CARDS E SUPERFÍCIES PADRÃO (Páginas internas e dashboards)
+   -------------------------------------------------------------------------- */
+.card,
+.card-gold,
+.surface-card {
+  background: var(--bg-card);
+  backdrop-filter: blur(16px) saturate(135%);
+  -webkit-backdrop-filter: blur(16px) saturate(135%);
+  border: 1px solid var(--border-warm);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  color: var(--text-primary);
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card-hover:hover,
+.servico-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--gold-border);
+  box-shadow: 0 24px 54px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(196, 154, 69, 0.2);
+}
+
+.card-header,
+.card-footer {
+  background: rgba(255, 255, 255, 0.02);
+  border-color: var(--border-warm);
+}
+
+/* Banner de destaque (ex: próxima reserva na tela inicial) */
+.highlight-banner {
+  background: linear-gradient(135deg, rgba(196, 154, 69, 0.16), rgba(24, 21, 17, 0.92));
+  border: 1px solid var(--gold-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+/* --------------------------------------------------------------------------
+   BOTÕES
+   -------------------------------------------------------------------------- */
+.btn-gold,
+.login-button,
+.btn-primary {
+  background: linear-gradient(135deg, var(--gold) 0%, #b18432 100%) !important;
+  border: 1px solid rgba(255, 232, 182, 0.28) !important;
+  color: #14100a !important;
+  font-weight: 700;
+  border-radius: var(--radius-control);
+  padding: 0.62rem 1.2rem;
+  box-shadow: var(--shadow-gold);
+  transition: transform 0.15s ease, filter 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn-gold:hover,
+.login-button:hover,
+.btn-primary:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+  color: #110d07 !important;
+  box-shadow: 0 10px 28px rgba(196, 154, 69, 0.34);
+}
+
+.btn-gold:active,
+.login-button:active,
+.btn-primary:active {
+  transform: translateY(0);
+}
+
+.btn-outline-gold,
+.btn-outline-primary {
+  background: transparent !important;
+  border: 1px solid var(--gold-border) !important;
+  color: var(--gold) !important;
+  font-weight: 600;
+  border-radius: var(--radius-control);
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-outline-gold:hover,
+.btn-outline-primary:hover {
+  background: var(--gold-soft-hover) !important;
+  border-color: var(--gold) !important;
+  color: var(--gold-hover) !important;
+}
+
+.btn-outline-secondary {
+  border-color: var(--border-warm);
+  color: var(--text-secondary);
+  border-radius: var(--radius-control);
+}
+
+.btn-outline-secondary:hover {
+  background-color: var(--gold-soft);
+  border-color: var(--gold-border);
+  color: var(--gold);
+}
+
+/* --------------------------------------------------------------------------
+   FORMULÁRIOS E INPUTS
+   -------------------------------------------------------------------------- */
+.form-label {
+  color: var(--text-secondary);
+  font-weight: 600;
+  font-size: 0.88rem;
+  margin-bottom: 0.4rem;
+}
+
+.form-control,
+.form-select {
+  background-color: var(--bg-input) !important;
+  border: 1px solid var(--border-warm) !important;
+  color: var(--text-primary) !important;
+  border-radius: var(--radius-control);
+  padding: 0.62rem 0.9rem;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.form-control::placeholder {
+  color: var(--text-muted-warm);
+  opacity: 0.75;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--gold) !important;
+  box-shadow: 0 0 0 0.22rem rgba(196, 154, 69, 0.22) !important;
+}
+
+.input-group-text {
+  background-color: rgba(196, 154, 69, 0.08) !important;
+  border: 1px solid var(--border-warm) !important;
+  color: var(--gold) !important;
+  border-radius: var(--radius-control);
+}
+
+.input-group > .form-control {
+  border-left: 0 !important;
+}
+
+.input-group > .btn-toggle-senha {
+  border-left: 0 !important;
+  background-color: var(--bg-input) !important;
+  border-color: var(--border-warm) !important;
+  color: var(--text-muted-warm) !important;
+}
+
+.input-group > .btn-toggle-senha:hover {
+  color: var(--gold) !important;
+}
+
+/* --------------------------------------------------------------------------
+   TELAS DE AUTENTICAÇÃO (Login, Registro, Esqueci/Redefinir Senha)
+   -------------------------------------------------------------------------- */
+.stage,
+.login-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+}
+
+.login-container,
+.registro-container,
+.auth-container {
+  width: 100%;
+  max-width: 440px;
+}
+
+.login-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.65rem;
+  margin-bottom: 1.5rem;
+}
+
+.login-card,
+.registro-card,
+.auth-card {
+  width: 100%;
+  background: var(--bg-card);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border

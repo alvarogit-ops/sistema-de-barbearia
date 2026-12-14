@@ -1,6 +1,6 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="pt-BR" data-bs-theme="dark">
+<html lang="pt-BR">
 
 <head>
     <meta charset="UTF-8">
@@ -22,7 +22,7 @@
 
     <link
         rel="stylesheet"
-        href="{% static 'css/estilo.css' %}"
+        href="{% static 'css/theme-gold.css' %}"
     >
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -35,47 +35,9 @@
 
     <title>Esqueci a senha | {{ negocio.nome|default:'Barber Grid' }}</title>
 
-    <style>
-        #imagem_logotipo,
-        .logo-barbearia {
-            display: inline-block;
-            height: 64px;
-            width: auto;
-            max-width: none;
-            object-fit: contain;
-            background: transparent;
-        }
-
-        .img-titulo-negocio {
-            display: inline-block;
-            height: 76px;
-            width: auto;
-            max-width: none;
-            object-fit: contain;
-            background: transparent;
-        }
-
-        .marca-topo {
-            gap: 12px;
-            margin-bottom: 1.5rem;
-        }
-
-        @media (max-width: 767.98px) {
-            #imagem_logotipo,
-            .logo-barbearia {
-                height: 54px;
-                max-width: 55vw;
-            }
-
-            .img-titulo-negocio {
-                height: 52px;
-                max-width: 52vw;
-            }
-        }
-    </style>
 </head>
 
-<body class="bg-body text-body">
+<body>
 
     <div class="container my-5">
         <div class="row justify-content-center">
