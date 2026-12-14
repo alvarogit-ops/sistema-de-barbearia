@@ -1,3 +1,122 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap');
+
+:root {
+  --bg-canvas: #110f0c;
+  --bg-surface: #181511;
+  --bg-card-light: #faf8f5;
+  --gold: #c49a45;
+  --gold-hover: #b08633;
+  --text-light: #f5f2eb;
+  --text-muted-dark: #a69e90;
+  --text-dark: #171512;
+  --border-subtle: rgba(255, 255, 255, 0.09);
+}
+
+.landing-skin {
+  font-family: 'Inter', sans-serif;
+  background:
+    radial-gradient(circle at 18% 12%, rgba(196, 154, 69, 0.14), transparent 42%),
+    var(--bg-canvas);
+  color: var(--text-light);
+}
+
+.hero-eyebrow {
+  font-size: 0.75rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-weight: 600;
+}
+
+.hero-title {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(2.4rem, 4.5vw, 4rem);
+  line-height: 1.08;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.hero-title em {
+  color: var(--gold);
+  font-style: italic;
+}
+
+.hero-subtitle {
+  color: #bfb7a8;
+  max-width: 540px;
+}
+
+.hero-metric-label {
+  color: var(--text-muted-dark);
+}
+
+.btn-gold {
+  background-color: var(--gold);
+  border-color: var(--gold);
+  color: #16130e;
+  font-weight: 600;
+}
+
+.btn-gold:hover {
+  background-color: var(--gold-hover);
+  border-color: var(--gold-hover);
+  color: #16130e;
+}
+
+.btn-outline-skin {
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: var(--text-light);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.btn-outline-skin:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+  background: rgba(196, 154, 69, 0.08);
+}
+
+.booking-widget-card {
+  background-color: var(--bg-card-light);
+  color: var(--text-dark);
+  border-radius: 18px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+
+.service-option-row {
+  border-radius: 12px;
+  padding: 0.85rem 1rem;
+  transition: background-color 0.15s ease;
+  cursor: pointer;
+}
+
+.service-option-row.active,
+.service-option-row:hover {
+  background-color: #f3ead8;
+}
+
+.step-strip-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+}
+
+.step-strip-desc {
+  color: var(--text-muted-dark);
+}
+
+.step-badge-gold {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(196, 154, 69, 0.16);
+  color: var(--gold);
+  font-weight: 700;
+  font-size: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
 /* Centralização da tela de login */
 .login-page {
   min-height: 100vh;

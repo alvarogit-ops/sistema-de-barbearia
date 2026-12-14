@@ -215,12 +215,18 @@ def verificar_horario_disponivel(data_obj, horario_obj, duracao_minutos=30, barb
     return True, None
 
 def _renderizar_landing(request):
-    negocio = DadosNegocio.objects.first()  # ajuste se usar get_object_or_404 ou outro filtro
-    servicos = Servico.objects.filter(ativo=True)  # remova .filter(ativo=True) se não tiver campo 'ativo'
+    negocio = DadosNegocio.objects.first()
+    servicos = Servico.objects.filter(ativo=True)
+    total_barbeiros = Barbeiro.objects.filter(ativo=True).exclude(
+        Q(usuario__is_staff=True) | Q(usuario__is_superuser=True)
+    ).count()
+    data_atual = timezone.localdate().strftime("%Y-%m-%d")
 
     contexto = {
         "negocio": negocio,
         "servicos": servicos,
+        "total_barbeiros": total_barbeiros,
+        "data_atual": data_atual,
     }
     return render(request, "barber_grid/landing.html", contexto)
 
