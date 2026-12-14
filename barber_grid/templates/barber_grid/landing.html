@@ -19,7 +19,7 @@
 
 <body class="d-flex flex-column min-vh-100 bg-skin-dark">
 
-    <!-- Navbar -->
+    <!-- Navbar Liquid Glass -->
     <nav class="navbar navbar-expand-lg navbar-skin sticky-top">
         <div class="container">
             <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'inicio' %}">
@@ -306,7 +306,7 @@
             fetch(`/horarios-disponiveis/?${params.toString()}`)
                 .then(res => res.ok ? res.json() : Promise.reject())
                 .then(dados => {
-                    const lista = (dados.horarios_disponiveis || []).slice(0, 5);
+                    const lista = dados.horarios_disponiveis || [];
                     if (!lista.length) {
                         containerHorarios.innerHTML = `
                             <span class="small text-secondary">
