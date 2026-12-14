@@ -6,10 +6,9 @@ from django.shortcuts import redirect
 from django.contrib import messages
 from django.utils import timezone
 import datetime
-from datetime import timedelta
+from datetime import timedelta, time, datetime
 from django.db.models import Q
 from django.contrib.auth.decorators import login_required, user_passes_test
-from datetime import timedelta
 from .models import (Servico, DadosNegocio, Cliente, Barbeiro, Agendamento, HorariodeFuncionamento, BloqueioHorario, DIAS_FERIADO, )
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404
@@ -59,6 +58,108 @@ from django.contrib.auth import get_user_model
 User = get_user_model()
 from django.contrib.auth.hashers import make_password
 from django.core.mail import send_mail
+
+def _dia_na_faixa(dia_semana: int, dia_inicio: int, dia_fim: int) -> bool:
+    if dia_inicio <= dia_fim:
+        return dia_inicio <= dia_semana <= dia_fim
+    # Suporta faixas que viram a semana (ex.: Sexta=4 a Domingo=6)
+    return dia_semana >= dia_inicio or dia_semana <= dia_fim
+
+
+def calcular_horas_abertas_dia(dia: date) -> dict:
+    """
+    Calcula dinamicamente o tempo total, bloqueado e líquido de funcionamento
+    para `dia` com base em `HorariodeFuncionamento` e `BloqueioHorario`.
+    """
+    dia_semana = dia.weekday()
+    regras = [
+        r for r in HorariodeFuncionamento.objects.all()
+        if _dia_na_faixa(dia_semana, r.dia_inicio, r.dia_fim)
+    ]
+
+    if not regras:
+        return {
+            "total": timedelta(0),
+            "bloqueado": timedelta(0),
+            "liquido": timedelta(0),
+            "minutos_liquidos": 0,
+            "formatado": "0h",
+        }
+
+    janelas_abertas = []
+    bloqueios_brutos = []
+
+    for r in regras:
+        ini_exp = datetime.combine(dia, r.horario_inicio)
+        fim_exp = datetime.combine(dia, r.horario_fim)
+        if fim_exp > ini_exp:
+            janelas_abertas.append((ini_exp, fim_exp))
+            if r.almoco_inicio and r.almoco_fim:
+                ini_alm = max(datetime.combine(dia, r.almoco_inicio), ini_exp)
+                fim_alm = min(datetime.combine(dia, r.almoco_fim), fim_exp)
+                if fim_alm > ini_alm:
+                    bloqueios_brutos.append((ini_alm, fim_alm))
+
+    bloqueios_db = BloqueioHorario.objects.filter(
+        data_inicio__lte=dia,
+        data_fim__gte=dia,
+    )
+
+    for b in bloqueios_db:
+        if b.horario_inicio is None or b.horario_fim is None:
+            # Bloqueio do dia inteiro nas janelas do dia
+            for ini_exp, fim_exp in janelas_abertas:
+                bloqueios_brutos.append((ini_exp, fim_exp))
+        else:
+            ini_b = datetime.combine(dia, b.horario_inicio)
+            fim_b = datetime.combine(dia, b.horario_fim)
+            if fim_b > ini_b:
+                bloqueios_brutos.append((ini_b, fim_b))
+
+    # Mescla janelas de funcionamento caso haja mais de uma regra no mesmo dia
+    janelas_abertas.sort(key=lambda par: par[0])
+    janelas_mescladas = []
+    for ini, fim in janelas_abertas:
+        if not janelas_mescladas or ini > janelas_mescladas[-1][1]:
+            janelas_mescladas.append([ini, fim])
+        else:
+            janelas_mescladas[-1][1] = max(janelas_mescladas[-1][1], fim)
+
+    tempo_total = sum(((fim - ini) for ini, fim in janelas_mescladas), timedelta(0))
+    tempo_liquido = timedelta(0)
+
+    for ini_j, fim_j in janelas_mescladas:
+        # Recorta e mescla bloqueios dentro da janela aberta atual
+        recortados = []
+        for ini_b, fim_b in bloqueios_brutos:
+            c_ini = max(ini_b, ini_j)
+            c_fim = min(fim_b, fim_j)
+            if c_fim > c_ini:
+                recortados.append((c_ini, c_fim))
+
+        recortados.sort(key=lambda par: par[0])
+        mesclados = []
+        for ini_b, fim_b in recortados:
+            if not mesclados or ini_b > mesclados[-1][1]:
+                mesclados.append([ini_b, fim_b])
+            else:
+                mesclados[-1][1] = max(mesclados[-1][1], fim_b)
+
+        bloq_janela = sum(((fim - ini) for ini, fim in mesclados), timedelta(0))
+        tempo_liquido += max(timedelta(0), (fim_j - ini_j) - bloq_janela)
+
+    tempo_bloqueado = max(timedelta(0), tempo_total - tempo_liquido)
+    minutos_liquidos = int(tempo_liquido.total_seconds() // 60)
+    horas, mins = divmod(minutos_liquidos, 60)
+    formatado = f"{horas}h{mins:02d}" if mins else f"{horas}h"
+
+    return {
+        "total": tempo_total,
+        "bloqueado": tempo_bloqueado,
+        "liquido": tempo_liquido,
+        "minutos_liquidos": minutos_liquidos,
+        "formatado": formatado,
+    }
 
 def _agendamento_expirado(agendamento):
     if agendamento.status != "solicitado":
