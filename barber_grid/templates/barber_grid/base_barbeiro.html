@@ -53,34 +53,44 @@
         </button>
 
         <div class="collapse navbar-collapse" id="menuBarbeiro">
-            <div class="me-auto navbar-nav">
-                <a
-                    class="nav-link {% if request.resolver_match.url_name == 'painel_barbeiro' %}active{% endif %}"
-                    href="{% url 'painel_barbeiro' %}">
-                    <i class="bi bi-calendar3 me-1"></i>
-                    Minha Agenda
-                </a>
-                <a
-                    class="nav-link {% if request.resolver_match.url_name == 'barbeiro_confirmar' %}active{% endif %}"
-                    href="{% url 'barbeiro_confirmar' %}">
-                    <i class="bi bi-clock-history me-1"></i>
-                    A confirmar
-                </a>
-                <a
-                    class="nav-link {% if request.resolver_match.url_name == 'servico' or request.resolver_match.url_name == 'novo_servico' or request.resolver_match.url_name == 'editar_servico' %}active{% endif %}"
-                    href="{% url 'servico' %}">
-                    <i class="bi bi-scissors me-1"></i>
-                    Serviços
-                </a>
-                <a class="nav-link d-flex align-items-center gap-2"
-                   href="https://alvarogit-ops.github.io/manual-sistema-de-barbearia/"
-                   target="_blank"
-                   rel="noopener noreferrer">
-                    <i class="bi bi-book"></i>
-                    Manual
-                </a>
-            </div>
+            <div class="me-auto navbar-nav align-items-lg-center">
+    <a
+        class="nav-link d-flex align-items-center gap-2 {% if request.resolver_match.url_name == 'painel_barbeiro' %}active{% endif %}"
+        href="{% url 'painel_barbeiro' %}"
+        {% if request.resolver_match.url_name == 'painel_barbeiro' %}aria-current="page"{% endif %}
+    >
+        <i class="bi bi-calendar3"></i>
+        Minha Agenda
+    </a>
 
+    <a
+        class="nav-link d-flex align-items-center gap-2 {% if request.resolver_match.url_name == 'barbeiro_confirmar' %}active{% endif %}"
+        href="{% url 'barbeiro_confirmar' %}"
+        {% if request.resolver_match.url_name == 'barbeiro_confirmar' %}aria-current="page"{% endif %}
+    >
+        <i class="bi bi-clock-history"></i>
+        A confirmar
+    </a>
+
+    <a
+        class="nav-link d-flex align-items-center gap-2 {% if request.resolver_match.url_name == 'servico' or request.resolver_match.url_name == 'novo_servico' or request.resolver_match.url_name == 'editar_servico' %}active{% endif %}"
+        href="{% url 'servico' %}"
+        {% if request.resolver_match.url_name == 'servico' or request.resolver_match.url_name == 'novo_servico' or request.resolver_match.url_name == 'editar_servico' %}aria-current="page"{% endif %}
+    >
+        <i class="bi bi-scissors"></i>
+        Serviços
+    </a>
+
+    <a
+        class="nav-link d-flex align-items-center gap-2"
+        href="https://alvarogit-ops.github.io/manual-sistema-de-barbearia/"
+        target="_blank"
+        rel="noopener noreferrer"
+    >
+        <i class="bi bi-book"></i>
+        Manual
+    </a>
+</div>
             <div class="navbar-nav">
                 <div class="dropdown">
                     <button

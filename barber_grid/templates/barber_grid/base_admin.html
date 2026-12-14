@@ -69,47 +69,67 @@
 
             <div class="me-auto navbar-nav align-items-lg-center">
 
-                <div class="nav-item dropdown">
-                    <a
-                        class="nav-link dropdown-toggle {% if request.resolver_match.url_name == 'servico' or request.resolver_match.url_name == 'cadastrar_barbeiro' or request.resolver_match.url_name == 'dados_negocio' or request.resolver_match.url_name == 'gerenciar_horarios_bloqueios' %}active{% endif %}"
-                        href="#"
-                        role="button"
-                        data-bs-toggle="dropdown"
-                        aria-expanded="false">
-                        <i class="bi bi-folder me-1"></i>
-                        Cadastros
-                    </a>
+    <div class="nav-item dropdown">
+        <a
+            class="nav-link dropdown-toggle d-flex align-items-center gap-2 {% if request.resolver_match.url_name == 'servico' or request.resolver_match.url_name == 'cadastrar_barbeiro' or request.resolver_match.url_name == 'dados_negocio' or request.resolver_match.url_name == 'gerenciar_horarios_bloqueios' %}active{% endif %}"
+            href="#"
+            role="button"
+            data-bs-toggle="dropdown"
+            aria-expanded="false"
+            {% if request.resolver_match.url_name == 'servico' or request.resolver_match.url_name == 'cadastrar_barbeiro' or request.resolver_match.url_name == 'dados_negocio' or request.resolver_match.url_name == 'gerenciar_horarios_bloqueios' %}aria-current="page"{% endif %}
+        >
+            <i class="bi bi-folder"></i>
+            Cadastros
+        </a>
 
-                    <ul class="dropdown-menu">
-                        <li>
-                            <a class="dropdown-item {% if request.resolver_match.url_name == 'servico' %}active{% endif %}" href="{% url 'servico' %}">
-                                <i class="bi bi-scissors me-2"></i>
-                                Serviços
-                            </a>
-                        </li>
+        <ul class="dropdown-menu">
+            <li>
+                <a
+                    class="dropdown-item {% if request.resolver_match.url_name == 'servico' %}active{% endif %}"
+                    href="{% url 'servico' %}"
+                    {% if request.resolver_match.url_name == 'servico' %}aria-current="page"{% endif %}
+                >
+                    <i class="bi bi-scissors me-2"></i>
+                    Serviços
+                </a>
+            </li>
 
-                        <li>
-                            <a class="dropdown-item {% if request.resolver_match.url_name == 'cadastrar_barbeiro' %}active{% endif %}" href="{% url 'cadastrar_barbeiro' %}">
-                                <i class="bi bi-person-badge me-2"></i>
-                                Barbeiros
-                            </a>
-                        </li>
+            <li>
+                <a
+                    class="dropdown-item {% if request.resolver_match.url_name == 'cadastrar_barbeiro' %}active{% endif %}"
+                    href="{% url 'cadastrar_barbeiro' %}"
+                    {% if request.resolver_match.url_name == 'cadastrar_barbeiro' %}aria-current="page"{% endif %}
+                >
+                    <i class="bi bi-person-badge me-2"></i>
+                    Barbeiros
+                </a>
+            </li>
 
-                        <li>
-                            <a class="dropdown-item {% if request.resolver_match.url_name == 'dados_negocio' %}active{% endif %}" href="{% url 'dados_negocio' %}">
-                                <i class="bi bi-building me-2"></i>
-                                Dados do negócio
-                            </a>
-                        </li>
+            <li>
+                <a
+                    class="dropdown-item {% if request.resolver_match.url_name == 'dados_negocio' %}active{% endif %}"
+                    href="{% url 'dados_negocio' %}"
+                    {% if request.resolver_match.url_name == 'dados_negocio' %}aria-current="page"{% endif %}
+                >
+                    <i class="bi bi-building me-2"></i>
+                    Dados do negócio
+                </a>
+            </li>
 
-                        <li>
-                            <a class="dropdown-item {% if request.resolver_match.url_name == 'gerenciar_horarios_bloqueios' %}active{% endif %}" href="{% url 'gerenciar_horarios_bloqueios' %}">
-                                <i class="bi bi-clock me-2"></i>
-                                Horários e bloqueios
-                            </a>
-                        </li>
-                    </ul>
-                </div>
+            <li>
+                <a
+                    class="dropdown-item {% if request.resolver_match.url_name == 'gerenciar_horarios_bloqueios' %}active{% endif %}"
+                    href="{% url 'gerenciar_horarios_bloqueios' %}"
+                    {% if request.resolver_match.url_name == 'gerenciar_horarios_bloqueios' %}aria-current="page"{% endif %}
+                >
+                    <i class="bi bi-clock me-2"></i>
+                    Horários e bloqueios
+                </a>
+            </li>
+        </ul>
+    </div>
+
+</div>
 
                 <a class="nav-link d-flex align-items-center gap-1"
                    href="https://alvarogit-ops.github.io/manual-sistema-de-barbearia/"

@@ -734,3 +734,13 @@ button[type="submit"].btn-primary:focus {
     transition: none;
   }
 }
+.navbar .nav-link.active,
+.navbar .nav-link.active i {
+  color: var(--gold) !important;
+  font-weight: 600;
+}
+
+.navbar .nav-link.active {
+  background-color: var(--gold-soft);
+  border-bottom: 2px solid var(--gold);
+}

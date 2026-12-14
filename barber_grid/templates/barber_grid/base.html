@@ -65,31 +65,43 @@
 
             <div class="collapse navbar-collapse" id="menu">
                 <div class="me-auto navbar-nav">
-                    <a class="nav-link d-flex align-items-center gap-2" href="{% url 'inicio' %}">
-                        <i class="bi bi-house-door"></i>
-                        Início
-                    </a>
+    <a
+        class="nav-link d-flex align-items-center gap-2 {% if request.resolver_match.url_name == 'inicio' %}active{% endif %}"
+        href="{% url 'inicio' %}"
+        {% if request.resolver_match.url_name == 'inicio' %}aria-current="page"{% endif %}
+    >
+        <i class="bi bi-house-door"></i>
+        Início
+    </a>
 
-                    <a class="nav-link d-flex align-items-center gap-2" href="{% url 'pagina_servicos' %}">
-                        <i class="bi bi-calendar2-plus"></i>
-                        Agendar
-                    </a>
+    <a
+        class="nav-link d-flex align-items-center gap-2 {% if request.resolver_match.url_name == 'pagina_servicos' %}active{% endif %}"
+        href="{% url 'pagina_servicos' %}"
+        {% if request.resolver_match.url_name == 'pagina_servicos' %}aria-current="page"{% endif %}
+    >
+        <i class="bi bi-calendar2-plus"></i>
+        Agendar
+    </a>
 
-                    <a class="nav-link d-flex align-items-center gap-2" href="{% url 'usuario_historico' %}">
-                        <i class="bi bi-calendar-check"></i>
-                        Minhas reservas
-                    </a>
+    <a
+        class="nav-link d-flex align-items-center gap-2 {% if request.resolver_match.url_name == 'usuario_historico' %}active{% endif %}"
+        href="{% url 'usuario_historico' %}"
+        {% if request.resolver_match.url_name == 'usuario_historico' %}aria-current="page"{% endif %}
+    >
+        <i class="bi bi-calendar-check"></i>
+        Minhas reservas
+    </a>
 
-                    <a
-                        class="nav-link d-flex align-items-center gap-2"
-                        href="https://alvarogit-ops.github.io/manual-sistema-de-barbearia/"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                    >
-                        <i class="bi bi-book"></i>
-                        Ajuda
-                    </a>
-                </div>
+    <a
+        class="nav-link d-flex align-items-center gap-2"
+        href="https://alvarogit-ops.github.io/manual-sistema-de-barbearia/"
+        target="_blank"
+        rel="noopener noreferrer"
+    >
+        <i class="bi bi-book"></i>
+        Ajuda
+    </a>
+</div>
 
                 <div class="navbar-nav">
                     <div class="dropdown">
