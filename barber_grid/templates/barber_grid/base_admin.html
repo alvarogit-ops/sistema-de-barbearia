@@ -130,19 +130,18 @@
                         data-bs-toggle="dropdown"
                         aria-expanded="false">
 
-                        {% if request.user.cliente.foto_perfil %}
-                            <img
-                                src="{{ request.user.cliente.foto_perfil.url }}"
-                                alt="Foto de perfil"
-                                class="rounded-circle object-fit-cover"
-                                style="width: 32px; height: 32px;"
-                            >
-                        {% else %}
-                            <i
-                                class="bi bi-person-circle"
-                                style="font-size: 24px;"
-                            ></i>
-                        {% endif %}
+                       {% if request.user.cliente.foto_perfil %}
+    <img
+        src="{{ request.user.cliente.foto_perfil.url }}"
+        alt="Foto de perfil"
+        class="rounded-circle object-fit-cover"
+        style="width: 32px; height: 32px;"
+    >
+{% else %}
+    <span class="avatar-inicial" aria-hidden="true">
+        {{ request.user.first_name|default:request.user.username|slice:":1"|upper }}
+    </span>
+{% endif %}
 
                         {{ request.user.first_name|default:request.user.username }}
                     </button>
