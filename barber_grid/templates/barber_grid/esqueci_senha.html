@@ -108,7 +108,7 @@
                             </form>
                         </div>
 
-                        <!-- ETAPA 2: Inserir código de verificação (e nova senha) -->
+                        <!-- ETAPA 2: Inserir apenas o código de verificação -->
                         <div id="etapa-codigo" class="d-none">
                             <p class="text-secondary">
                                 Digite o código de verificação enviado para
@@ -117,9 +117,10 @@
 
                             <div id="mensagem-codigo" role="status" aria-live="polite"></div>
 
+                            <!-- Troque a action abaixo para a URL da sua view que valida o código -->
                             <form
                                 method="POST"
-                                action="{% url 'validar_codigo_senha_ajax' %}"
+                                action="{% url 'verificar_email' %}"
                                 id="form-validar-codigo"
                             >
                                 {% csrf_token %}
@@ -133,39 +134,11 @@
                                         required
                                         id="id_codigo"
                                         name="codigo"
-                                        class="form-control"
+                                        class="form-control text-center fs-5 tracking-widest"
                                         type="text"
                                         inputmode="numeric"
                                         autocomplete="one-time-code"
                                         placeholder="Ex.: 123456"
-                                    >
-                                </div>
-
-                                <div class="mb-3">
-                                    <label class="form-label" for="id_nova_senha">
-                                        Nova senha
-                                    </label>
-                                    <input
-                                        required
-                                        id="id_nova_senha"
-                                        name="nova_senha"
-                                        class="form-control"
-                                        type="password"
-                                        autocomplete="new-password"
-                                    >
-                                </div>
-
-                                <div class="mb-3">
-                                    <label class="form-label" for="id_confirmar_senha">
-                                        Confirmar nova senha
-                                    </label>
-                                    <input
-                                        required
-                                        id="id_confirmar_senha"
-                                        name="confirmar_senha"
-                                        class="form-control"
-                                        type="password"
-                                        autocomplete="new-password"
                                     >
                                 </div>
 
@@ -174,7 +147,7 @@
                                     id="botao-confirmar-codigo"
                                     class="w-100 btn btn-primary mb-2"
                                 >
-                                    Verificar código e redefinir senha
+                                    Verificar código
                                 </button>
 
                                 <button
@@ -245,7 +218,8 @@
                 etapaCodigo.classList.remove("d-none");
 
                 msgCodigo.className = "alert alert-success mt-2";
-                msgCodigo.textContent = dados.mensagem || "Código enviado! Verifique seu e-mail (e a caixa de spam).";
+                msgCodigo.textContent = dados.mensagem || "Código enviado! Verifique seu e-mail.";
+                document.getElementById("id_codigo").focus();
             } catch (erro) {
                 msgEmail.className = "alert alert-danger mt-3";
                 msgEmail.textContent = erro.message || "Não foi possível processar a solicitação. Tente novamente.";
@@ -285,20 +259,18 @@
                     throw new Error(dados.mensagem || "Código inválido ou expirado.");
                 }
 
-                msgCodigo.className = "alert alert-success mt-2";
-                msgCodigo.textContent = dados.mensagem || "Senha redefinida com sucesso! Redirecionando para o login...";
-
                 if (dados.redirect_url) {
-                    setTimeout(() => {
-                        window.location.href = dados.redirect_url;
-                    }, 1200);
+                    window.location.href = dados.redirect_url;
+                } else {
+                    msgCodigo.className = "alert alert-success mt-2";
+                    msgCodigo.textContent = dados.mensagem || "Código verificado com sucesso!";
                 }
             } catch (erro) {
                 msgCodigo.className = "alert alert-danger mt-2";
                 msgCodigo.textContent = erro.message || "Não foi possível validar o código.";
             } finally {
                 btnConfirmarCodigo.disabled = false;
-                btnConfirmarCodigo.textContent = "Verificar código e redefinir senha";
+                btnConfirmarCodigo.textContent = "Verificar código";
             }
         });
     </script>
